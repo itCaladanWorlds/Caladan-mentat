@@ -75,8 +75,12 @@ body {
 
 /* The one allowed loop besides a live status dot (control room design rules). */
 @keyframes shimmer {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .skeleton {
   background: var(--tint);

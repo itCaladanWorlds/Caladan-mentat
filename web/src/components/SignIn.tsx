@@ -20,7 +20,8 @@ export function SignIn() {
     });
     setBusy(false);
     // Sign-ups are off, so an address that was never invited also errors here; answer the same way either way.
-    if (error && !/signups not allowed|not found/i.test(error.message)) setNote(`Could not send a code: ${error.message}`);
+    if (error && !/signups not allowed|not found/i.test(error.message))
+      setNote(`Could not send a code: ${error.message}`);
     else setStep('code');
   }
 
@@ -28,7 +29,11 @@ export function SignIn() {
     e.preventDefault();
     setBusy(true);
     setNote('');
-    const { error } = await supabase!.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
+    const { error } = await supabase!.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.trim(),
+      type: 'email',
+    });
     setBusy(false);
     if (error) setNote('That code did not work. Check it, or send a new one.');
   }
@@ -38,7 +43,9 @@ export function SignIn() {
       <h1 className="text-xl font-semibold">Sign in to Mentat</h1>
       {step === 'email' ? (
         <form onSubmit={sendCode} className="mt-4 flex flex-col gap-3">
-          <p className="text-sm text-muted">Mentat is invite only. Enter the email you were invited with and we will send you a code.</p>
+          <p className="text-sm text-muted">
+            Mentat is invite only. Enter the email you were invited with and we will send you a code.
+          </p>
           <label className="flex flex-col gap-1 text-sm">
             Email
             <input
@@ -55,7 +62,9 @@ export function SignIn() {
         </form>
       ) : (
         <form onSubmit={verify} className="mt-4 flex flex-col gap-3">
-          <p className="text-sm text-muted">If {email} is invited, a six-digit code is on its way. It expires in an hour.</p>
+          <p className="text-sm text-muted">
+            If {email} is invited, a six-digit code is on its way. It expires in an hour.
+          </p>
           <label className="flex flex-col gap-1 text-sm">
             Code
             <input
@@ -82,7 +91,11 @@ export function SignIn() {
   );
 }
 
-export function SessionNotice({ state }: { state: Exclude<SessionState, { status: 'ready' } | { status: 'signed_out' }> }) {
+export function SessionNotice({
+  state,
+}: {
+  state: Exclude<SessionState, { status: 'ready' } | { status: 'signed_out' }>;
+}) {
   if (state.status === 'loading')
     return (
       <Centered>
@@ -95,7 +108,8 @@ export function SessionNotice({ state }: { state: Exclude<SessionState, { status
         <h1 className="text-xl font-semibold">Not connected</h1>
         <p className="mt-2 text-sm text-muted">
           Copy <code>web/.env.example</code> to <code>web/.env.local</code> and fill in the values printed by{' '}
-          <code>npx supabase start</code>. Or run <code>npm run dev:demo</code> to use invented data with no database.
+          <code>npx supabase start</code>. Or run <code>npm run dev:demo</code> to use invented data with no
+          database.
         </p>
       </Centered>
     );
@@ -103,7 +117,9 @@ export function SessionNotice({ state }: { state: Exclude<SessionState, { status
     return (
       <Centered>
         <h1 className="text-xl font-semibold">Not on the list</h1>
-        <p className="mt-2 text-sm text-muted">{state.email} has no invitation to Mentat. Ask a founder to invite you.</p>
+        <p className="mt-2 text-sm text-muted">
+          {state.email} has no invitation to Mentat. Ask a founder to invite you.
+        </p>
         <button className="mt-4 text-sm underline" onClick={() => void signOut()}>
           Sign out
         </button>

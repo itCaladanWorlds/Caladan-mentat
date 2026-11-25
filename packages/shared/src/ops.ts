@@ -45,7 +45,13 @@ export const opSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('item.update'), id: ref, set: itemFields.omit({ parent: true }), why }),
   z.object({ op: z.literal('item.move'), id: ref, parent: ref.nullable(), after: ref.nullable(), why }),
   z.object({ op: z.literal('item.archive'), id: ref, why }),
-  z.object({ op: z.literal('dep.add'), from: ref, to: ref, lag_days: z.number().int().min(0).max(250).default(0), why }),
+  z.object({
+    op: z.literal('dep.add'),
+    from: ref,
+    to: ref,
+    lag_days: z.number().int().min(0).max(250).default(0),
+    why,
+  }),
   z.object({ op: z.literal('dep.remove'), from: ref, to: ref, why }),
   z.object({ op: z.literal('comment.add'), item: ref, body: z.string().min(1).max(20000), why }),
   z.object({
@@ -79,7 +85,14 @@ export const OP_CLASSES = [
 ] as const;
 export type OpClass = (typeof OP_CLASSES)[number];
 
-export const CHANGE_SET_STATUSES = ['proposed', 'applied', 'partly_applied', 'rejected', 'undone', 'expired'] as const;
+export const CHANGE_SET_STATUSES = [
+  'proposed',
+  'applied',
+  'partly_applied',
+  'rejected',
+  'undone',
+  'expired',
+] as const;
 export type ChangeSetStatus = (typeof CHANGE_SET_STATUSES)[number];
 
 export const ORIGINS = ['command', 'planner', 'intake', 'fix', 'pulse', 'bot', 'drag', 'brain_sync'] as const;
@@ -121,7 +134,8 @@ export const proposalSchema = z
           ctx.addIssue({ code: 'custom', path: ['ops', i], message: `${r} is used before it is created` });
       }
       if (o.op === 'item.create') {
-        if (made.has(o.tmp)) ctx.addIssue({ code: 'custom', path: ['ops', i], message: `${o.tmp} is created twice` });
+        if (made.has(o.tmp))
+          ctx.addIssue({ code: 'custom', path: ['ops', i], message: `${o.tmp} is created twice` });
         made.add(o.tmp);
       }
       if (o.op === 'dep.add' && o.from === o.to)

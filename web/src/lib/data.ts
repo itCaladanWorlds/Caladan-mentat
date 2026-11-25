@@ -4,10 +4,10 @@ import { useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { buildInput, type ItemRow, type MemberRow, type Output, type WorkstreamRow } from '@mentat/shared';
 import { schedule } from '@mentat/engine';
-import seed from '../demo/seed.json';
 import { DEMO, supabase } from './supabase.ts';
 import { useMe } from './session.tsx';
 import { visibleTo, type Snapshot } from './visibility.ts';
+import { demoData } from './store.ts';
 
 export interface Workspace extends Snapshot {
   workstreams: WorkstreamRow[];
@@ -28,8 +28,9 @@ async function fetchAll<T>(table: string, orderBy = 'id', liveOnly = false): Pro
 
 async function load(me: MemberRow): Promise<Workspace> {
   if (DEMO) {
-    const s = seed as unknown as Workspace;
-    return { ...visibleTo(me, s), workstreams: s.workstreams };
+    const s = demoData();
+    const v = visibleTo(me, { ...s, items: s.items.filter((i) => !i.archived_at) });
+    return { ...v, workstreams: s.workstreams };
   }
   const [members, spaces, space_members, workstreams, items, deps] = await Promise.all([
     fetchAll<MemberRow>('members'),

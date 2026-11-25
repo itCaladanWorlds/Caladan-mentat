@@ -4,6 +4,18 @@
 
 Calm, fast, dense enough to work in. It should feel like the control room's sibling: same typeface, colours, radii and motion. The difference from Monday should be obvious in the first minute: no grid of coloured cells to fill in, no board to set up. You open it and it already knows what you should look at.
 
+## Calm and card-first
+
+Asked for by the founders (25 Nov 2026): a hybrid with Trello's look, because cards are easier to take in than a dense grid, especially for people with ADHD or autism. This shapes every view and wins over density where the two disagree.
+
+- **Cards before rows.** Work opens on the board by default; the list is one click away and remembered per browser. A card shows, top to bottom: a workstream label (a colour strip and the word), a done check, the title, the group it sits in, then chips for state and dates, effort, and the owner.
+- **One thing at a time.** Today shows at most three tasks under "Focus now", the first one highlighted, before anything else. Everything else is shorter and quieter below it.
+- **Finishing feels good and is safe.** A large round check on every task finishes it in one press, with "Done. Nice." and an Undo. Every change that moves or removes something offers Undo; nothing is deleted.
+- **Same place, same meaning.** Controls stay where they were; a colour always means the same workstream or person; status is always a word and a shape.
+- **Plain words and visible progress.** "Waiting on Outside counsel", "Due 15 Dec", "3d of work". Checklists ("Steps") show a progress bar. No jargon, no unexplained icons.
+- **Low friction to add.** "+ Add a card" at the bottom of every column, "Break it into steps" in every task, "Add something for me" on Today. Enter adds and keeps the box open for the next one; Escape closes.
+- **Calm surfaces.** Generous padding, rounded cards, no animation that loops, nothing that flashes for attention. Reduced motion is respected everywhere.
+
 ## Visual language
 
 Start from the control room. Its design rules (`control-room/README.md`, "Design rules") apply here unchanged, including the Unslop audit, colour only where it means something, one easing and three durations, and no decorative gradients, glows or emoji.
@@ -12,7 +24,7 @@ Start from the control room. Its design rules (`control-room/README.md`, "Design
 - **Type.** Manrope, the same scale (12, 13, 14, 16, 20, 30), weights 400 to 600, sentence case, tabular figures on every number and date.
 - **People.** Founders keep gold and violet. Other members get a colour from the series palette.
 - **Status.** A word and a shape, never colour alone. `good`, `warn` and `bad` appear only for schedule state: on track, at risk, late.
-- **Density.** Rows 32 px, comfortable at 14 px text. One level of card, no cards inside cards.
+- **Density.** Cards are the default ("Calm and card-first"). List rows are 40 px. One level of card, no cards inside cards.
 - **Light and dark** from the start, following the system, with a manual switch.
 
 ## Layout
@@ -40,9 +52,9 @@ Founders also see brain-mirrored steps in *Do*, marked with a small brain mark.
 - A capacity strip under the timeline: one row per person, weeks shaded by load against capacity.
 - Zoom from weeks to quarters. Today is a vertical line.
 
-**Work.** One list of items with a switch between List and Board, driven by the same filter bar.
+**Work.** One set of items with a switch between Board (default) and List, driven by the same filter bar.
+- *Board*: Trello-style columns by status, person or objective. Drag a card to another column to change that field. Group headings (tasks that only hold steps) are not cards; their steps are, labelled "in <group>". Done shows the last 14 days.
 - *List*: an indented tree, inline editing, group by any field, columns chosen per view. Dates shown are the engine's, greyed to show they are computed; a pinned or hard date is solid.
-- *Board*: columns by status by default, or by person or workstream. Drag to change.
 - Filters are chips (assignee, status, objective, workstream, state, text). Any combination can be saved as a view.
 
 **Objective page.** The outcome and why; target against projected date with the margin in days; a small line of projected date over time; the critical path as a short list; open problems (no owner, no estimate, blocked); a hand-written or agent-drafted status update. One button: Re-plan.

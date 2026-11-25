@@ -30,11 +30,15 @@ describe('proposalSchema', () => {
   });
 
   it('rejects a self-dependency, an empty change set and a bad date', () => {
-    expect(proposalSchema.safeParse({ ...base, ops: [{ op: 'dep.add', from: 'x', to: 'x' }] }).success).toBe(false);
+    expect(proposalSchema.safeParse({ ...base, ops: [{ op: 'dep.add', from: 'x', to: 'x' }] }).success).toBe(
+      false,
+    );
     expect(proposalSchema.safeParse({ ...base, ops: [] }).success).toBe(false);
     expect(
-      proposalSchema.safeParse({ ...base, ops: [{ op: 'item.update', id: 'x', set: { due_on: '28/02/2027' } }] })
-        .success,
+      proposalSchema.safeParse({
+        ...base,
+        ops: [{ op: 'item.update', id: 'x', set: { due_on: '28/02/2027' } }],
+      }).success,
     ).toBe(false);
   });
 

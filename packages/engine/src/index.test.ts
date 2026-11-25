@@ -26,7 +26,10 @@ describe('placeholder schedule', () => {
       { id: 't', kind: 'task', parentId: 'o', status: 'todo', priority: 3, rank: 'b', estimateDays: 5 },
     ];
     const before = schedule({ ...base, items });
-    const after = schedule({ ...base, items: items.map((i) => (i.id === 't' ? { ...i, estimateDays: 40 } : i)) });
+    const after = schedule({
+      ...base,
+      items: items.map((i) => (i.id === 't' ? { ...i, estimateDays: 40 } : i)),
+    });
     expect(before.objectives.o?.state).toBe('ok');
     expect(after.objectives.o?.state).toBe('late');
     expect(diff(before, after).newlyLate).toContain('o');

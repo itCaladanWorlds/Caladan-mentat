@@ -9,7 +9,9 @@ const read = (path: string): string => readFileSync(new URL(path, root), 'utf8')
 export async function freshDb(): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(read('tests/supabase-shim.sql'));
-  for (const f of readdirSync(new URL('migrations/', root)).filter((f) => f.endsWith('.sql')).sort())
+  for (const f of readdirSync(new URL('migrations/', root))
+    .filter((f) => f.endsWith('.sql'))
+    .sort())
     await db.exec(read(`migrations/${f}`));
   await db.exec(read('seed.sql'));
   return db;

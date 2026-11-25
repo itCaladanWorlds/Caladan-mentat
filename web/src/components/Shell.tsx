@@ -6,19 +6,33 @@ import { signOut, useDemoPersona, useMe } from '../lib/session.tsx';
 import seed from '../demo/seed.json';
 import type { MemberRow } from '@mentat/shared';
 import { Person } from './bits.tsx';
+import { useQueryClient } from '@tanstack/react-query';
+import { resetDemo } from '../lib/store.ts';
 
 const NAV = [
   { to: '/', label: 'Today', phone: true, icon: 'M3 8.5 8 4l5 4.5V13H3z' },
   { to: '/roadmap', label: 'Roadmap', phone: true, icon: 'M2.5 4.5h6M5 8h7.5M3.5 11.5h5' },
   { to: '/work', label: 'Work', phone: true, icon: 'M3 4h10M3 8h10M3 12h10' },
   { to: '/proposals', label: 'Proposals', phone: false, icon: 'M4 3h8v10H4zM6 6h4M6 9h3' },
-  { to: '/settings', label: 'Settings', phone: false, icon: 'M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6' },
+  {
+    to: '/settings',
+    label: 'Settings',
+    phone: false,
+    icon: 'M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6',
+  },
 ] as const;
 
 function Icon({ d }: { d: string }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="shrink-0">
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -29,9 +43,16 @@ const linkClass =
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <nav aria-label="Main" className="hidden w-52 shrink-0 flex-col gap-1 border-r border-line bg-surface p-3 md:flex">
+      <nav
+        aria-label="Main"
+        className="hidden w-52 shrink-0 flex-col gap-1 border-r border-line bg-surface p-3 md:flex"
+      >
         <div className="mb-3 flex items-center gap-2 px-2.5 py-1">
-          <span aria-hidden className="inline-block size-4 rounded-sm" style={{ background: 'var(--brand-grad)' }} />
+          <span
+            aria-hidden
+            className="inline-block size-4 rounded-sm"
+            style={{ background: 'var(--brand-grad)' }}
+          />
           <span className="font-semibold tracking-tight">Mentat</span>
         </div>
         {NAV.map((n) => (
@@ -74,7 +95,10 @@ function Who() {
     <div className="flex items-center justify-between gap-2 px-2.5">
       <Person member={me} showName />
       {!DEMO && (
-        <button onClick={() => void signOut()} className="text-xs text-muted underline-offset-2 hover:underline">
+        <button
+          onClick={() => void signOut()}
+          className="text-xs text-muted underline-offset-2 hover:underline"
+        >
           Sign out
         </button>
       )}
@@ -122,11 +146,15 @@ function ThemeSwitch() {
 /** Demo mode only: a reminder that the data is invented, and a switch to see the app as a founder or a member. */
 function DemoBar() {
   const { id, set } = useDemoPersona();
+  const qc = useQueryClient();
   const members = (seed as unknown as { members: MemberRow[] }).members;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-xs text-muted md:px-6">
       <span className="font-medium text-ink2">Demo data</span>
-      <span className="hidden sm:inline">Invented workspace, no database.</span>
+      <span className="hidden sm:inline">Invented workspace. Changes stay in this browser.</span>
+      <button onClick={() => resetDemo(qc)} className="underline-offset-2 hover:text-ink hover:underline">
+        Reset
+      </button>
       <label className="ml-auto flex items-center gap-1.5">
         View as
         <select

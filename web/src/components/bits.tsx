@@ -13,7 +13,13 @@ const STATUS_LABEL: Record<Status, string> = {
 
 export function StatusGlyph({ status }: { status: Status }) {
   const c = 'var(--muted)';
-  const common = { width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': true, className: 'shrink-0' } as const;
+  const common = {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 14 14',
+    'aria-hidden': true,
+    className: 'shrink-0',
+  } as const;
   switch (status) {
     case 'backlog':
       return (
@@ -38,13 +44,28 @@ export function StatusGlyph({ status }: { status: Status }) {
       return (
         <svg {...common}>
           <circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--warn)" strokeWidth="1.5" />
-          <path d="M7 4.2V7l1.8 1.2" fill="none" stroke="var(--warn)" strokeWidth="1.4" strokeLinecap="round" />
+          <path
+            d="M7 4.2V7l1.8 1.2"
+            fill="none"
+            stroke="var(--warn)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
         </svg>
       );
     case 'blocked':
       return (
         <svg {...common}>
-          <rect x="1.75" y="1.75" width="10.5" height="10.5" rx="2.5" fill="none" stroke="var(--bad)" strokeWidth="1.5" />
+          <rect
+            x="1.75"
+            y="1.75"
+            width="10.5"
+            height="10.5"
+            rx="2.5"
+            fill="none"
+            stroke="var(--bad)"
+            strokeWidth="1.5"
+          />
           <path d="M4.5 7h5" stroke="var(--bad)" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
@@ -52,7 +73,14 @@ export function StatusGlyph({ status }: { status: Status }) {
       return (
         <svg {...common}>
           <circle cx="7" cy="7" r="6" fill="var(--good)" />
-          <path d="m4.4 7.2 1.8 1.8 3.4-3.6" fill="none" stroke="var(--surface)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.4-3.6"
+            fill="none"
+            stroke="var(--surface)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     case 'dropped':
@@ -78,7 +106,10 @@ export function Person({ member, showName = false }: { member: MemberRow | undef
   if (!member)
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-muted" title="Unassigned">
-        <span className="inline-block size-5 rounded-full border border-dashed border-line-strong" aria-hidden />
+        <span
+          className="inline-block size-5 rounded-full border border-dashed border-line-strong"
+          aria-hidden
+        />
         {showName && 'Unassigned'}
         {!showName && <span className="sr-only">Unassigned</span>}
       </span>
@@ -97,7 +128,11 @@ export function Person({ member, showName = false }: { member: MemberRow | undef
       >
         {initials}
       </span>
-      {showName ? <span className="truncate">{member.name}</span> : <span className="sr-only">{member.name}</span>}
+      {showName ? (
+        <span className="truncate">{member.name}</span>
+      ) : (
+        <span className="sr-only">{member.name}</span>
+      )}
     </span>
   );
 }
@@ -113,7 +148,13 @@ export function KindMark({ kind }: { kind: ItemRow['kind'] }) {
   if (kind === 'milestone')
     return (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-label="Milestone" role="img" className="shrink-0">
-        <path d="M7 1.8 12.2 7 7 12.2 1.8 7z" fill="none" stroke="var(--ink2)" strokeWidth="1.5" strokeLinejoin="round" />
+        <path
+          d="M7 1.8 12.2 7 7 12.2 1.8 7z"
+          fill="none"
+          stroke="var(--ink2)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
       </svg>
     );
   return null;

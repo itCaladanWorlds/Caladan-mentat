@@ -10,6 +10,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@mentat/engine": "*",
     "@mentat/shared": "*",
     "@supabase/supabase-js": "^2.119.2",

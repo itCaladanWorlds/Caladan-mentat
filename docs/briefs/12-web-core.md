@@ -1,5 +1,7 @@
 # Brief 12: web core
 
+**Status (25 Nov 2026):** partly built in the integrating session, at the founders' request. Done: the editable store with optimistic updates, Undo messages and demo persistence (`web/src/lib/store.ts`); the item drawer with steps, status, owner, effort, due date and notes; the board (status, person, objective) with drag and drop and "+ Add a card"; list rows that open the drawer and finish in one press; Today ("Focus now", later this week, waiting, objectives, done today). Read "Calm and card-first" in DESIGN.md before changing any of it. Still to do from the list below: filter bar and saved views, multi-select and bulk edit, the command bar, capture (`C`), proposals review, settings, keyboard map and `?` sheet, reordering within a column, moving the engine into a web worker, component tests.
+
 **Model:** Opus. **Runs:** Phase 1, own worktree. **Owns:** `web/` except `web/src/roadmap/` (brief 20).
 
 ## Goal

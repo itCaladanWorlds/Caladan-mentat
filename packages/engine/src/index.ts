@@ -57,7 +57,8 @@ export function schedule(input: Input): Output {
 
   // Parents and objectives span their children; childless ones sit at today.
   const children = new Map<string, string[]>();
-  for (const it of input.items) if (it.parentId) children.set(it.parentId, [...(children.get(it.parentId) ?? []), it.id]);
+  for (const it of input.items)
+    if (it.parentId) children.set(it.parentId, [...(children.get(it.parentId) ?? []), it.id]);
   const roll = (id: string): [number, number] => {
     const kids = children.get(id) ?? [];
     if (!kids.length) return place(id);

@@ -35,8 +35,14 @@ describe('foundation access rules', () => {
 
   it('hides a dependency whose other end the member cannot see', async () => {
     // "Send letter of intent to first partner" (company) depends on "v0.3 shipped" (tech).
-    const founderDeps = await count(founder, "select 1 from deps d join items i on i.id = d.from_id where i.title = 'v0.3 shipped'");
-    const memberDeps = await count(member, "select 1 from deps d join items i on i.id = d.from_id where i.title = 'v0.3 shipped'");
+    const founderDeps = await count(
+      founder,
+      "select 1 from deps d join items i on i.id = d.from_id where i.title = 'v0.3 shipped'",
+    );
+    const memberDeps = await count(
+      member,
+      "select 1 from deps d join items i on i.id = d.from_id where i.title = 'v0.3 shipped'",
+    );
     expect(founderDeps).toBe(1);
     expect(memberDeps).toBe(0);
   });
@@ -54,7 +60,12 @@ describe('foundation access rules', () => {
     ).rejects.toThrow(/row-level security/);
     const tech = (await as<{ id: string }>(db, founder, "select id from spaces where key = 'tech'"))[0]!.id;
     await expect(
-      as(db, member, `insert into items (kind, title, space_id, founders_only) values ('task', 'x', $1, true)`, [tech]),
+      as(
+        db,
+        member,
+        `insert into items (kind, title, space_id, founders_only) values ('task', 'x', $1, true)`,
+        [tech],
+      ),
     ).rejects.toThrow(/row-level security/);
   });
 
@@ -74,15 +85,23 @@ describe('foundation access rules', () => {
   it('never deletes items, and refuses a dependency on oneself', async () => {
     await expect(as(db, founder, 'delete from items')).rejects.toThrow(/permission denied/);
     const id = (await as<{ id: string }>(db, founder, 'select id from items limit 1'))[0]!.id;
-    await expect(as(db, founder, 'insert into deps (from_id, to_id) values ($1, $1)', [id])).rejects.toThrow(/dep_not_self/);
+    await expect(as(db, founder, 'insert into deps (from_id, to_id) values ($1, $1)', [id])).rejects.toThrow(
+      /dep_not_self/,
+    );
   });
 
   it('links an invited person to their auth user on first sign-in', async () => {
     await db.exec(`update members set user_id = null where email = 'jonah@mentat.test'`);
     const sub = 'b0000000-0000-4000-8000-000000000008';
-    const [r] = await as<{ m: string }>(db, { email: 'jonah@mentat.test', sub }, 'select claim_membership() m');
+    const [r] = await as<{ m: string }>(
+      db,
+      { email: 'jonah@mentat.test', sub },
+      'select claim_membership() m',
+    );
     expect(r?.m).toBe('a0000000-0000-4000-8000-000000000007');
-    const u = await db.query<{ user_id: string }>(`select user_id from members where email = 'jonah@mentat.test'`);
+    const u = await db.query<{ user_id: string }>(
+      `select user_id from members where email = 'jonah@mentat.test'`,
+    );
     expect(u.rows[0]?.user_id).toBe(sub);
   });
 });
