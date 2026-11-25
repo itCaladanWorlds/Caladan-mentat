@@ -13,6 +13,7 @@ import {
   streamName,
 } from '../lib/tree.ts';
 import { DoneCheck, ProgressBar, QuickAdd, Chip } from './controls.tsx';
+import { useAsk } from './AskMentat.tsx';
 import { KindMark, Person, StatusGlyph, shortDay } from './bits.tsx';
 
 const STATUS_WORD: Record<Status, string> = {
@@ -58,6 +59,7 @@ export function ItemDrawer() {
 function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
   const { open } = useOpenItem();
   const { update, createItem, archive } = useActions();
+  const ask = useAsk((x) => x.show);
   const sched = useSchedule(ws)?.items[item.id];
   const kids = childrenOf(ws, item.id);
   const prog = progressOf(ws, item.id);
@@ -166,6 +168,43 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
             </p>
           )}
         </section>
+
+        {/* Let Mentat do the filling in. */}
+        <div className="flex flex-wrap gap-1.5">
+          {(kids.length === 0 && item.kind !== 'milestone'
+            ? [
+                `Break ${item.key} into steps with owners and effort`,
+                `Estimate the effort for ${item.key} and what it waits for`,
+              ]
+            : [
+                `Plan what is missing to finish ${item.key}`,
+                `Give every step in ${item.key} an owner and an estimate`,
+              ]
+          ).map((t, n) => (
+            <button
+              key={t}
+              onClick={() => ask({ focusKey: item.key, text: t })}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-ink2 transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-ink"
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden className="text-accent">
+                <path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5z" fill="currentColor" />
+              </svg>
+              {n === 0
+                ? kids.length === 0 && item.kind !== 'milestone'
+                  ? 'Break into steps'
+                  : 'Plan the rest'
+                : kids.length === 0
+                  ? 'Estimate it'
+                  : 'Fill in owners and effort'}
+            </button>
+          ))}
+          <button
+            onClick={() => ask({ focusKey: item.key })}
+            className="inline-flex h-8 items-center rounded-md px-2.5 text-xs text-muted hover:bg-tint hover:text-ink"
+          >
+            Ask about this…
+          </button>
+        </div>
 
         <dl className="grid grid-cols-[96px_1fr] items-center gap-x-3 gap-y-3 text-sm">
           <dt className="text-muted">Status</dt>

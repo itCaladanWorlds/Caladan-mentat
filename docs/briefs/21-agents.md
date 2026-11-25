@@ -1,5 +1,7 @@
 # Brief 21: agents
 
+**Status (25 Nov 2026):** the command agent exists in `packages/agent` (prompt, schema, conversion with tests) and runs in the dev server. Build on it rather than replacing it: move the runtime into the `agent` Edge Function, add the tool loop, and add the other four agents.
+
 **Model:** Opus. **Runs:** Phase 2, own worktree. **Owns:** `supabase/functions/agent/`, `supabase/functions/_shared/`, and the agent-facing pieces of `web/` named below.
 
 ## Goal

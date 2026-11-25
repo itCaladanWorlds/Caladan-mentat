@@ -2,7 +2,7 @@
    Real mode: the cache updates at once (optimistic), the database write follows, and a failure rolls back with a message.
    Demo mode: changes apply to an in-browser copy of the invented data, kept across reloads until "Reset demo". */
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { ItemRow, MemberRow } from '@mentat/shared';
+import type { ItemRow, MemberRow, Op } from '@mentat/shared';
 import { create } from 'zustand';
 import seed from '../demo/seed.json';
 import { DEMO, supabase } from './supabase.ts';
@@ -41,31 +41,55 @@ export const useOpenItem = create<{ id: string | null; open: (id: string | null)
 
 // ---------- demo database ----------
 
-const DEMO_KEY = 'mentat-demo-v1';
-type DemoDb = Workspace;
-
-function loadDemo(): DemoDb {
-  try {
-    const raw = localStorage.getItem(DEMO_KEY);
-    if (raw) return JSON.parse(raw) as DemoDb;
-  } catch {
-    /* fall back to the seed */
-  }
-  return structuredClone(seed) as unknown as DemoDb;
+/** A proposal waiting in the brain (a decision or promise with no answer yet). Read-only in Mentat for now. */
+export interface BrainProposal {
+  id: string;
+  title: string;
+  who: string | null;
+  date: string | null;
 }
+type DemoDb = Workspace & {
+  meta?: { takenAt: string; source: 'brain' | 'seed' };
+  proposals?: BrainProposal[];
+};
+
+// The founders' brain snapshot when the dev server has one (npm run brain:snapshot), else the invented seed.
+// Edits are kept per snapshot, so taking a new snapshot starts fresh.
+let base: DemoDb = { ...(seed as unknown as DemoDb), meta: { takenAt: '', source: 'seed' } };
+let demoKey = 'mentat-demo-v2:seed';
 let demoDb: DemoDb | null = null;
-export const demoData = (): DemoDb => (demoDb ??= loadDemo());
+
+/** Called once before the app renders in demo mode. */
+export async function initDemo(): Promise<void> {
+  try {
+    const r = await fetch('/__local/snapshot', { cache: 'no-store' });
+    if (r.ok) {
+      base = (await r.json()) as DemoDb;
+      demoKey = `mentat-demo-v2:brain:${base.meta?.takenAt ?? ''}`;
+    }
+  } catch {
+    /* no dev server endpoint: use the seed */
+  }
+  try {
+    const raw = localStorage.getItem(demoKey);
+    if (raw) demoDb = { ...base, ...(JSON.parse(raw) as Partial<DemoDb>) };
+  } catch {
+    /* fall back to the snapshot or seed */
+  }
+}
+export const demoData = (): DemoDb => (demoDb ??= structuredClone(base));
 function saveDemo(): void {
   try {
-    localStorage.setItem(DEMO_KEY, JSON.stringify(demoDb));
+    const { items, deps } = demoData();
+    localStorage.setItem(demoKey, JSON.stringify({ items, deps }));
   } catch {
     /* private window: changes last for this visit */
   }
 }
 export function resetDemo(qc: QueryClient): void {
-  demoDb = structuredClone(seed) as unknown as DemoDb;
+  demoDb = structuredClone(base);
   try {
-    localStorage.removeItem(DEMO_KEY);
+    localStorage.removeItem(demoKey);
   } catch {
     /* nothing stored */
   }
@@ -86,6 +110,7 @@ export type ItemPatch = Partial<
     | 'progress'
     | 'due_on'
     | 'due_kind'
+    | 'not_before'
     | 'waiting_on'
     | 'parent_id'
     | 'workstream_id'
@@ -106,6 +131,11 @@ export interface NewItem {
   workstream_id?: string | null;
   space_id?: string;
   estimate_days?: number | null;
+  description?: string | null;
+  due_on?: string | null;
+  due_kind?: ItemRow['due_kind'];
+  waiting_on?: string | null;
+  source?: ItemRow['source'];
 }
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -195,6 +225,11 @@ export function useActions() {
       status: n.status ?? 'todo',
       assignee_id: n.assignee_id === undefined ? me.id : n.assignee_id,
       estimate_days: n.estimate_days ?? null,
+      description: n.description ?? null,
+      due_on: n.due_on ?? null,
+      due_kind: n.due_on ? (n.due_kind ?? 'soft') : null,
+      waiting_on: n.waiting_on ?? null,
+      source: n.source ?? 'manual',
       rank: rankAfter(siblings),
     };
 
@@ -205,18 +240,13 @@ export function useActions() {
       const row: ItemRow = {
         id: crypto.randomUUID(),
         key: `MNT-${max + 1}`,
-        description: null,
         priority: 3,
         progress: null,
-        due_on: null,
-        due_kind: null,
         not_before: null,
         pinned_start: null,
         pinned_end: null,
-        waiting_on: null,
         started_on: null,
         finished_on: null,
-        source: 'manual',
         source_ref: null,
         fields: {},
         created_by: me.id,
@@ -259,7 +289,83 @@ export function useActions() {
     await qc.invalidateQueries({ queryKey: key });
   }
 
-  return { update, createItem, archive };
+  /** "This waits for that." Duplicates and links to oneself are ignored. */
+  async function addDep(from: string, to: string): Promise<void> {
+    if (from === to) return;
+    if (DEMO) {
+      const db = demoData();
+      if (!db.deps.some((d) => d.from_id === from && d.to_id === to))
+        db.deps = [...db.deps, { from_id: from, to_id: to, lag_days: 0 }];
+      saveDemo();
+      await qc.invalidateQueries({ queryKey: ['workspace'] });
+      return;
+    }
+    const { error } = await supabase!.from('deps').insert({ from_id: from, to_id: to, lag_days: 0 });
+    if (error && error.code !== '23505') toast({ text: `Link not saved: ${error.message}`, tone: 'error' });
+    await qc.invalidateQueries({ queryKey: key });
+  }
+
+  /** Apply the chosen operations of a change set, in order. Returns how many were applied. Operations that
+      depend on an item the person left out are left out too. */
+  async function applyOps(ops: Op[], chosen: Set<number>): Promise<{ applied: number; created: string[] }> {
+    const dropped = new Set<string>();
+    ops.forEach((o, i) => o.op === 'item.create' && !chosen.has(i) && dropped.add(o.tmp));
+    const refs = (o: Op): string[] =>
+      o.op === 'item.create'
+        ? [o.item.parent ?? '']
+        : o.op === 'dep.add' || o.op === 'dep.remove'
+          ? [o.from, o.to]
+          : 'id' in o
+            ? [o.id]
+            : [];
+    const ids = new Map<string, string>();
+    const real = (r: string | null | undefined) => (r ? (ids.get(r) ?? r) : null);
+    const created: string[] = [];
+    let applied = 0;
+    for (const [i, o] of ops.entries()) {
+      if (!chosen.has(i) || refs(o).some((r) => dropped.has(r))) {
+        if (o.op === 'item.create') dropped.add(o.tmp);
+        continue;
+      }
+      if (o.op === 'item.create') {
+        const { kind, title, parent, ...rest } = o.item;
+        const row = await createItem({
+          title: title!,
+          kind: kind!,
+          parent_id: real(parent),
+          status: rest.status,
+          assignee_id: rest.assignee_id ?? null,
+          workstream_id: rest.workstream_id ?? null,
+          estimate_days: rest.estimate_days ?? null,
+          description: rest.description ?? null,
+          due_on: rest.due_on ?? null,
+          due_kind: rest.due_kind ?? null,
+          waiting_on: rest.waiting_on ?? null,
+          source: 'agent',
+        });
+        if (row) {
+          ids.set(o.tmp, row.id);
+          created.push(row.id);
+          applied++;
+        }
+      } else if (o.op === 'item.update') {
+        await update(real(o.id)!, o.set as ItemPatch, { quiet: true });
+        applied++;
+      } else if (o.op === 'item.move') {
+        await update(real(o.id)!, { parent_id: real(o.parent) }, { quiet: true });
+        applied++;
+      } else if (o.op === 'item.archive') {
+        await update(real(o.id)!, { archived_at: new Date().toISOString() }, { quiet: true });
+        applied++;
+      } else if (o.op === 'dep.add') {
+        await addDep(real(o.from)!, real(o.to)!);
+        applied++;
+      }
+    }
+    return { applied, created };
+  }
+
+  return { update, createItem, archive, addDep, applyOps };
 }
 
 export const memberName = (members: MemberRow[], id: string | null): string =>

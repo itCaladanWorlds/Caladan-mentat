@@ -1,5 +1,7 @@
 # Brief 20: roadmap
 
+**Status (25 Nov 2026):** a first roadmap is built in the integrating session (`web/src/pages/Roadmap.tsx`): rows by objective, bars from the scheduler, target flags, drag a flag or a bar (or arrow keys on a flag) to preview, a panel with margin before and after and what goes late, Keep or Put back. Still to do: the `resched` function, scenarios as tabs, baselines, the capacity strip, the objective page, dependency arrows, virtualised rows, a phone layout, and moving it into `web/src/roadmap/`.
+
 **Model:** Opus. **Runs:** Phase 2, own worktree. **Owns:** `web/src/roadmap/`, the Objective page, and `supabase/functions/resched/`.
 
 ## Goal

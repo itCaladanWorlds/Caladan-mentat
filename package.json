@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/shared",
     "packages/engine",
+    "packages/agent",
     "web"
   ],
   "engines": {
@@ -18,7 +19,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "seed": "node scripts/seed.ts"
+    "seed": "node scripts/seed.ts",
+    "brain:snapshot": "node scripts/brain-snapshot.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",

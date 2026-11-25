@@ -35,4 +35,47 @@ describe('placeholder schedule', () => {
     expect(diff(before, after).newlyLate).toContain('o');
     expect(diff(before, before).moved).toEqual([]);
   });
+
+  it('gives one person one task at a time, most urgent first, at their capacity', () => {
+    const out = schedule({
+      ...base,
+      people: [{ id: 'p', capacity: 0.5, workdays: [1, 2, 3, 4, 5], timeOff: [] }],
+      items: [
+        {
+          id: 'later',
+          kind: 'task',
+          status: 'todo',
+          priority: 3,
+          rank: 'a',
+          estimateDays: 1,
+          assigneeId: 'p',
+        },
+        {
+          id: 'urgent',
+          kind: 'task',
+          status: 'todo',
+          priority: 3,
+          rank: 'b',
+          estimateDays: 1,
+          assigneeId: 'p',
+          due: '2026-12-01',
+        },
+      ],
+    });
+    // 1 day of effort at half capacity takes 2 working days: Wed 25 and Thu 26 Nov.
+    expect(out.items.urgent).toMatchObject({ start: '2026-11-25', end: '2026-11-26' });
+    expect(out.items.later).toMatchObject({ start: '2026-11-27', end: '2026-11-30' });
+  });
+
+  it('fits several small tasks into one day', () => {
+    const quick = (id: string, rank: string) =>
+      ({ id, kind: 'task', status: 'todo', priority: 3, rank, estimateDays: 0.25, assigneeId: 'p' }) as const;
+    const out = schedule({
+      ...base,
+      people: [{ id: 'p', capacity: 1, workdays: [1, 2, 3, 4, 5], timeOff: [] }],
+      items: [quick('a', 'a'), quick('b', 'b'), quick('c', 'c'), quick('d', 'd'), quick('e', 'e')],
+    });
+    expect(['a', 'b', 'c', 'd'].map((id) => out.items[id]?.end)).toEqual(Array(4).fill('2026-11-25'));
+    expect(out.items.e).toMatchObject({ start: '2026-11-26', end: '2026-11-26' });
+  });
 });

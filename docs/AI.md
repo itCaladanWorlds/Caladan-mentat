@@ -1,5 +1,7 @@
 # Mentat: agents
 
+**Status (25 Nov 2026):** the command agent is built (`packages/agent`) and runs from the dev server's `/__local/agent` endpoint (`web/dev/`), reached through Ask Mentat (⌘K, the rail button, and the shortcuts in each item's drawer). One call per request, with structured output; no tools yet, so the whole visible workspace is sent as compact lines. Proposals are kept in the browser and reviewed in Proposals. Still to build from this file: the tool loop, planner/intake/fix/pulse as separate agents, server-side runs, the policy, evals.
+
 Agents run in the `agent` Edge Function. They read through tools, think, and end by proposing a change set or giving a short answer. They never write rows directly and never compute dates.
 
 Before writing any code that calls a model, load the `claude-api` skill: model ids, tool use, structured outputs and prompt caching change, and this file does not repeat them.

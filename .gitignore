@@ -23,3 +23,7 @@ __pycache__/
 # test output
 playwright-report/
 test-results/
+
+# Local-only data (brain snapshots, dev agent output). Never commit.
+.local/
+*.local.json

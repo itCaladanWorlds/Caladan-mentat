@@ -1,6 +1,6 @@
 # Mentat
 
-Caladan's AI-first planning and task tool, replacing Monday: objectives, roadmap, tasks, and agents that plan and re-plan. It sits beside the Caladan brain (memory) as the execution layer. State: foundation built (brief 00), checked in demo mode; the local database has not run yet because Docker is not installed (25 Nov 2026).
+Caladan's AI-first planning and task tool, replacing Monday: objectives, roadmap, tasks, and agents that plan and re-plan. It sits beside the Caladan brain (memory) as the execution layer. State (25 Nov 2026): working in demo mode on a local copy of the brain: Today, board, list, roadmap with what-if dragging, proposals, settings, and the Ask Mentat agent. The database layer has not run yet because Docker is not installed.
 
 ## Read first
 
@@ -10,9 +10,11 @@ Caladan's AI-first planning and task tool, replacing Monday: objectives, roadmap
 
 ## Run
 
-- Install: `npm install` (npm workspaces: `web`, `packages/shared`, `packages/engine`)
+- Install: `npm install` (npm workspaces: `web`, `packages/shared`, `packages/engine`, `packages/agent`)
 - Demo, no database: `npm run dev:demo`, then http://localhost:5173. Invented data, a "View as" switch for founder and member. For design work and visual checks only.
 - Real, local: needs Docker. `npx supabase start`, `npx supabase db reset` (applies migrations and `supabase/seed.sql`), copy `web/.env.example` to `web/.env.local` with the printed URL and publishable key, `npm run dev`. Sign in as `mara@mentat.test` (founder) or `iris@mentat.test` (member); the code is in the mail catcher at http://127.0.0.1:54324.
+- Brain preview (founders only): `npm run brain:snapshot` reads the brain (read-only) into `web/.local/brain-snapshot.json`, which is git-ignored and served only by the dev server; demo mode uses it instead of the invented seed. Refresh it whenever you want current data.
+- Ask Mentat (agent): runs in the dev server (`web/dev/`) with `ANTHROPIC_API_KEY` from the environment; the browser never sees the key. Real calls cost money (about $0.05 to $0.20 each).
 - Browser pane: `.claude/launch.json` has `web` and `web-demo`; the session must be in this folder for the preview tool to find it.
 - Test: `npm test` (Vitest: shared, engine, web, and the database access rules in PGlite). `npm run typecheck`, `npm run lint`, `npm run build`.
 - Seed: edit `scripts/seed.ts`, then `npm run seed`. It writes `supabase/seed.sql` and `web/src/demo/seed.json`; never edit those by hand.
@@ -35,6 +37,8 @@ React + TypeScript + Vite single-page app (`web/`), Supabase (Postgres, Auth, RL
 - **Imports inside `packages/` use explicit `.ts` extensions**, so Deno Edge Functions can import them by relative path.
 - **Database tests run in PGlite** with `supabase/tests/supabase-shim.sql` standing in for Supabase's roles and `auth` schema. Fast, no Docker. They do not cover cron, pg_net, Realtime or GoTrue; those are checked against local Supabase.
 - **Supabase config is `supabase/config.jsonc`** (CLI 3.x). Sign-ups are off; site URL is the dev server.
+- **Agents live in `packages/agent`** and take the Anthropic client as an argument, so the same code runs in the dev server now and in an Edge Function later. The model returns flat steps that name items by key and people by name; `convert.ts` maps and validates them into shared operations, and skips anything it cannot resolve.
+- **Brain data never enters the repository or a build.** It lives only in `web/.local/` (git-ignored) and is served by the dev-only `localApi` plugin. Check `web/dist` for brain names before any deploy.
 - **Contracts change in one place.** `packages/shared` and `docs/DATA-MODEL.md` are edited only by the integrating session, never by a workstream agent on its own.
 
 ## Watch out

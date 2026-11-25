@@ -2,6 +2,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    projects: ['packages/shared', 'packages/engine', 'supabase/tests', 'web'],
+    projects: ['packages/shared', 'packages/engine', 'packages/agent', 'supabase/tests', 'web'],
   },
 });

@@ -3,11 +3,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { DEMO } from '../lib/supabase.ts';
 import { signOut, useDemoPersona, useMe } from '../lib/session.tsx';
-import seed from '../demo/seed.json';
-import type { MemberRow } from '@mentat/shared';
 import { Person } from './bits.tsx';
+import { AskButton } from './AskMentat.tsx';
 import { useQueryClient } from '@tanstack/react-query';
-import { resetDemo } from '../lib/store.ts';
+import { demoData, resetDemo } from '../lib/store.ts';
 
 const NAV = [
   { to: '/', label: 'Today', phone: true, icon: 'M3 8.5 8 4l5 4.5V13H3z' },
@@ -55,6 +54,9 @@ export function Shell({ children }: { children: ReactNode }) {
           />
           <span className="font-semibold tracking-tight">Mentat</span>
         </div>
+        <div className="mb-2">
+          <AskButton />
+        </div>
         {NAV.map((n) => (
           <Link key={n.to} to={n.to} className={linkClass} activeOptions={{ exact: n.to === '/' }}>
             <Icon d={n.icon} />
@@ -69,6 +71,17 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {DEMO && <DemoBar />}
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 md:hidden">
+          <span className="flex items-center gap-2 font-semibold tracking-tight">
+            <span
+              aria-hidden
+              className="inline-block size-4 rounded-sm"
+              style={{ background: 'var(--brand-grad)' }}
+            />
+            Mentat
+          </span>
+          <AskButton compact />
+        </div>
         {children}
       </main>
 
@@ -145,20 +158,27 @@ function ThemeSwitch() {
 
 /** Demo mode only: a reminder that the data is invented, and a switch to see the app as a founder or a member. */
 function DemoBar() {
-  const { id, set } = useDemoPersona();
+  const set = useDemoPersona((s) => s.set);
+  const me = useMe();
   const qc = useQueryClient();
-  const members = (seed as unknown as { members: MemberRow[] }).members;
+  const { members, meta } = demoData();
+  const fromBrain = meta?.source === 'brain';
+  const taken = meta?.takenAt ? new Date(meta.takenAt) : null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-xs text-muted md:px-6">
-      <span className="font-medium text-ink2">Demo data</span>
-      <span className="hidden sm:inline">Invented workspace. Changes stay in this browser.</span>
+      <span className="font-medium text-ink2">{fromBrain ? 'Brain preview' : 'Demo data'}</span>
+      <span className="hidden sm:inline">
+        {fromBrain && taken
+          ? `Read from the brain ${taken.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Edits stay in this browser; the brain is not changed.`
+          : 'Invented workspace. Changes stay in this browser.'}
+      </span>
       <button onClick={() => resetDemo(qc)} className="underline-offset-2 hover:text-ink hover:underline">
         Reset
       </button>
       <label className="ml-auto flex items-center gap-1.5">
         View as
         <select
-          value={id}
+          value={me.id}
           onChange={(e) => set(e.target.value)}
           className="h-6 rounded-sm border border-line-strong bg-surface px-1 text-xs text-ink"
         >

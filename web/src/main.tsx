@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createHashHistory,
@@ -14,19 +14,26 @@ import { SessionProvider, useSession } from './lib/session.tsx';
 import { SessionNotice, SignIn } from './components/SignIn.tsx';
 import { Shell } from './components/Shell.tsx';
 import { Work } from './pages/Work.tsx';
-import { Placeholder } from './pages/Placeholder.tsx';
+import { Roadmap } from './pages/Roadmap.tsx';
+import { Proposals } from './pages/Proposals.tsx';
+import { Settings } from './pages/Settings.tsx';
 import { Today } from './pages/Today.tsx';
 import { ItemDrawer } from './components/ItemDrawer.tsx';
 import { Toasts } from './components/Toasts.tsx';
+import { AskMentat, useAskShortcut } from './components/AskMentat.tsx';
+import { DEMO } from './lib/supabase.ts';
+import { initDemo } from './lib/store.ts';
 
 function Root() {
   const s = useSession();
+  useAskShortcut();
   if (s.status === 'signed_out') return <SignIn />;
   if (s.status !== 'ready') return <SessionNotice state={s} />;
   return (
     <Shell>
       <Outlet />
       <ItemDrawer />
+      <AskMentat />
       <Toasts />
     </Shell>
   );
@@ -38,22 +45,10 @@ const page = <P extends string>(path: P, component: () => React.ReactNode) =>
 
 const routeTree = root.addChildren([
   page('/', Today),
-  page('/roadmap', () => (
-    <Placeholder
-      title="Roadmap"
-      line="The timeline: drag a goal's date and see what moves before you let go. Built in brief 20."
-    />
-  )),
+  page('/roadmap', Roadmap),
   page('/work', Work),
-  page('/proposals', () => (
-    <Placeholder
-      title="Proposals"
-      line="Changes suggested by agents and bots, waiting for a yes. Built in briefs 12 and 21."
-    />
-  )),
-  page('/settings', () => (
-    <Placeholder title="Settings" line="People, spaces, working days and autonomy. Built in brief 12." />
-  )),
+  page('/proposals', Proposals),
+  page('/settings', Settings),
 ]);
 
 // Hash routing: works on any static host with no server-side fallback (docs/ARCHITECTURE.md).
@@ -68,7 +63,14 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
 
-createRoot(document.getElementById('root')!).render(
+// Demo mode first loads its data (the brain snapshot from the dev server, or the invented seed).
+if (DEMO) await initDemo();
+
+// Reuse the root across hot reloads in development, so React is never mounted twice on one element.
+const reactRoot: Root =
+  (import.meta.hot?.data.root as Root | undefined) ?? createRoot(document.getElementById('root')!);
+if (import.meta.hot) import.meta.hot.data.root = reactRoot;
+reactRoot.render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <SessionProvider>

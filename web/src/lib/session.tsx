@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import type { MemberRow } from '@mentat/shared';
 import { create } from 'zustand';
-import seed from '../demo/seed.json';
+import { demoData } from './store.ts';
 import { DEMO, supabase } from './supabase.ts';
 
 export type SessionState =
@@ -14,9 +14,9 @@ export type SessionState =
   | { status: 'error'; message: string }
   | { status: 'ready'; me: MemberRow };
 
-const demoMembers = (seed as unknown as { members: MemberRow[] }).members;
+/** Demo mode: who the app is showing as. Empty means the first person in the demo data. */
 export const useDemoPersona = create<{ id: string; set: (id: string) => void }>((set) => ({
-  id: demoMembers[0]!.id,
+  id: '',
   set: (id) => set({ id }),
 }));
 
@@ -64,7 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [userId, email]);
 
   const value: SessionState = DEMO
-    ? { status: 'ready', me: demoMembers.find((m) => m.id === demoId)! }
+    ? { status: 'ready', me: demoData().members.find((m) => m.id === demoId) ?? demoData().members[0]! }
     : !supabase
       ? { status: 'unconfigured' }
       : session === undefined

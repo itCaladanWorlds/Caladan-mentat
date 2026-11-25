@@ -1,5 +1,5 @@
-/* Scheduling engine. FOUNDATION PLACEHOLDER: places tasks end to end by dependency only, on Monday-to-Friday,
-   ignoring capacity, people's calendars, slack and the backward pass. Brief 11 (docs/briefs/11-engine.md)
+/* Scheduling engine. FOUNDATION PLACEHOLDER: dependency order, one task at a time per person at their capacity,
+   on Monday-to-Friday; no calendars, slack or backward pass. Brief 11 (docs/briefs/11-engine.md)
    replaces the body of this file; the exported signatures are the contract and stay. */
 import type { Day, Diff, Input, ItemSchedule, ObjectiveHealth, Output } from '@mentat/shared';
 
@@ -30,16 +30,35 @@ export function schedule(input: Input): Output {
     preds.set(d.to, [...(preds.get(d.to) ?? []), d.from]);
   }
   const span = new Map<string, [number, number]>();
-  const visiting = new Set<string>();
+  const capacity = new Map(input.people.map((p) => [p.id, p.capacity > 0 ? p.capacity : 1]));
+  const hasKids = new Set(input.items.map((i) => i.parentId).filter((x): x is string => !!x));
 
-  const place = (id: string): [number, number] => {
-    const done = span.get(id);
-    if (done) return done;
-    const it = byId.get(id)!;
-    if (visiting.has(id)) return [today, today]; // cycle: brief 11 reports these properly
-    visiting.add(id);
+  const place = (id: string): [number, number] => span.get(id) ?? [today, today];
+
+  // Leaf work in dependency order; among ready items, the most urgent first (due date, then priority, then rank).
+  // A person does one thing at a time, at their capacity (a 3-day task at 0.6 takes 5 working days).
+  // This is the simple stand-in; brief 11 adds slack, the backward pass and proper levelling.
+  const leaves = input.items.filter((i) => !hasKids.has(i.id));
+  const leafIds = new Set(leaves.map((i) => i.id));
+  const indeg = new Map(leaves.map((i) => [i.id, 0]));
+  const succ = new Map<string, string[]>();
+  for (const [to, ps] of preds)
+    for (const p of ps) {
+      if (!leafIds.has(to) || !leafIds.has(p)) continue;
+      indeg.set(to, (indeg.get(to) ?? 0) + 1);
+      succ.set(p, [...(succ.get(p) ?? []), to]);
+    }
+  const urgency = (a: (typeof leaves)[number], b: (typeof leaves)[number]) =>
+    (a.due ?? '9999').localeCompare(b.due ?? '9999') ||
+    a.priority - b.priority ||
+    a.rank.localeCompare(b.rank);
+  const ready = leaves.filter((i) => indeg.get(i.id) === 0).sort(urgency);
+  const free = new Map<string, { d: number; used: number }>();
+  while (ready.length) {
+    const it = ready.shift()!;
     let start = today;
-    for (const p of preds.get(id) ?? []) start = Math.max(start, nextWorkday(place(p)[1] + 1));
+    for (const p of preds.get(it.id) ?? [])
+      if (span.has(p)) start = Math.max(start, nextWorkday(span.get(p)![1] + 1));
     if (it.notBefore) start = Math.max(start, nextWorkday(toNum(it.notBefore)));
     let s: [number, number];
     if (it.fixed) s = [toNum(it.fixed[0]), toNum(it.fixed[1])];
@@ -47,13 +66,39 @@ export function schedule(input: Input): Output {
     else if (it.status === 'done' || it.status === 'dropped') {
       const f = it.finished ? toNum(it.finished) : today - 1;
       s = [it.started ? toNum(it.started) : f, f];
-    } else s = [start, endOf(start, it.kind === 'milestone' ? 0 : (it.estimateDays ?? 1))];
-    visiting.delete(id);
-    span.set(id, s);
-    return s;
-  };
-
-  for (const it of input.items) if (it.kind === 'task') place(it.id);
+    } else if (it.kind === 'milestone') s = [start, start];
+    else {
+      const who = it.assigneeId;
+      const effort = (it.estimateDays ?? 1) * (1 - (it.progress ?? 0) / 100);
+      if (!who) s = [start, endOf(start, Math.max(1, Math.ceil(effort)))];
+      else {
+        // Fill each person's days in fractions, so several small tasks share a day.
+        let { d, used } = free.get(who) ?? { d: today, used: 0 };
+        if (d < start) [d, used] = [start, 0];
+        if (used >= 1 - 1e-9) [d, used] = [nextWorkday(d + 1), 0];
+        const first = d;
+        let left = effort / (capacity.get(who) ?? 1);
+        while (used + left > 1 + 1e-9) {
+          left -= 1 - used;
+          d = nextWorkday(d + 1);
+          used = 0;
+        }
+        used += left;
+        free.set(who, { d, used });
+        s = [first, d];
+      }
+    }
+    span.set(it.id, s);
+    for (const n of succ.get(it.id) ?? []) {
+      indeg.set(n, (indeg.get(n) ?? 0) - 1);
+      if (indeg.get(n) === 0) {
+        ready.push(byId.get(n)!);
+        ready.sort(urgency);
+      }
+    }
+  }
+  // Anything left is in a dependency cycle: brief 11 reports these properly; here they sit at today.
+  for (const it of leaves) if (!span.has(it.id)) span.set(it.id, [today, today]);
 
   // Parents and objectives span their children; childless ones sit at today.
   const children = new Map<string, string[]>();
