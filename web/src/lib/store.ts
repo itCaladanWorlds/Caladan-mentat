@@ -2,11 +2,12 @@
    Real mode: the cache updates at once (optimistic), the database write follows, and a failure rolls back with a message.
    Demo mode: changes apply to an in-browser copy of the invented data, kept across reloads until "Reset demo". */
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { ItemRow, MemberRow, Op } from '@mentat/shared';
+import type { DepRow, ItemRow, MemberRow, Op } from '@mentat/shared';
 import { create } from 'zustand';
 import seed from '../demo/seed.json';
 import { DEMO, supabase } from './supabase.ts';
 import { useMe } from './session.tsx';
+import { brainLocked, brainRef, brainStatus, brainWrite } from './brainLink.ts';
 import type { Workspace } from './data.ts';
 
 // ---------- messages (with an optional Undo) ----------
@@ -53,11 +54,79 @@ type DemoDb = Workspace & {
   proposals?: BrainProposal[];
 };
 
-// The founders' brain snapshot when the dev server has one (npm run brain:snapshot), else the invented seed.
-// Edits are kept per snapshot, so taking a new snapshot starts fresh.
+// The founders' live brain preview when the dev server has one (it refreshes it every few minutes), else the
+// invented seed. Edits made in Mentat are kept as a layer over the data: fields changed on existing items, items
+// added here, and links added here. When the brain refreshes, the layer is put back on top of the new data, so
+// nothing you did is lost; an item the brain no longer has (a step closed or replaced there) simply drops out.
 let base: DemoDb = { ...(seed as unknown as DemoDb), meta: { takenAt: '', source: 'seed' } };
-let demoKey = 'mentat-demo-v2:seed';
+let demoKey = 'mentat-demo-v3:seed';
 let demoDb: DemoDb | null = null;
+
+interface Layer {
+  changed: Record<string, Partial<ItemRow>>;
+  added: ItemRow[];
+  links: DepRow[];
+}
+
+/** One source of truth: on an item mirrored from the brain, what the brain says about title, date, owner and
+    whether it is open or closed always wins. Mentat keeps only its own details (effort, order, notes) and its finer
+    words for "open" (to do, doing, waiting) while the brain still says open. */
+function brainWins(i: ItemRow, patch: Partial<ItemRow>): Partial<ItemRow> {
+  if (i.source !== 'brain') return patch;
+  const p = { ...patch };
+  for (const f of ['title', 'due_on', 'due_kind', 'assignee_id', 'archived_at'] as const) delete p[f];
+  if (p.status !== undefined && brainStatus(p.status) !== brainStatus(i.status)) {
+    delete p.status;
+    delete p.finished_on;
+  }
+  return p;
+}
+
+/** What differs between the data as edited and the data as loaded. */
+export function layerOf(db: DemoDb, from: DemoDb): Layer {
+  const was = new Map(from.items.map((i) => [i.id, i]));
+  const changed: Layer['changed'] = {};
+  const added: ItemRow[] = [];
+  for (const i of db.items) {
+    const b = was.get(i.id);
+    if (!b) {
+      added.push(i);
+      continue;
+    }
+    const patch: Partial<ItemRow> = {};
+    for (const k of Object.keys(i) as (keyof ItemRow)[])
+      if (k !== 'updated_at' && JSON.stringify(i[k]) !== JSON.stringify(b[k]))
+        (patch as Record<string, unknown>)[k] = i[k];
+    if (Object.keys(patch).length) changed[i.id] = patch;
+  }
+  const had = new Set(from.deps.map((d) => `${d.from_id}>${d.to_id}`));
+  return { changed, added, links: db.deps.filter((d) => !had.has(`${d.from_id}>${d.to_id}`)) };
+}
+
+export function withLayer(b: DemoDb, l: Layer): DemoDb {
+  const db = structuredClone(b);
+  db.items = [
+    ...db.items.map((i) => (l.changed[i.id] ? { ...i, ...brainWins(i, l.changed[i.id]!) } : i)),
+    ...l.added,
+  ];
+  const ids = new Set(db.items.map((i) => i.id));
+  db.deps = db.deps.filter((d) => ids.has(d.from_id) && ids.has(d.to_id));
+  const have = new Set(db.deps.map((d) => `${d.from_id}>${d.to_id}`));
+  db.deps = [
+    ...db.deps,
+    ...l.links.filter((d) => ids.has(d.from_id) && ids.has(d.to_id) && !have.has(`${d.from_id}>${d.to_id}`)),
+  ];
+  return db;
+}
+
+function readLayer(): Layer | null {
+  try {
+    const raw = localStorage.getItem(demoKey);
+    return raw ? (JSON.parse(raw) as Layer) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Called once before the app renders in demo mode. */
 export async function initDemo(): Promise<void> {
@@ -65,23 +134,18 @@ export async function initDemo(): Promise<void> {
     const r = await fetch('/__local/snapshot', { cache: 'no-store' });
     if (r.ok) {
       base = (await r.json()) as DemoDb;
-      demoKey = `mentat-demo-v2:brain:${base.meta?.takenAt ?? ''}`;
+      demoKey = 'mentat-demo-v3:brain';
     }
   } catch {
     /* no dev server endpoint: use the seed */
   }
-  try {
-    const raw = localStorage.getItem(demoKey);
-    if (raw) demoDb = { ...base, ...(JSON.parse(raw) as Partial<DemoDb>) };
-  } catch {
-    /* fall back to the snapshot or seed */
-  }
+  const layer = readLayer();
+  demoDb = layer ? withLayer(base, layer) : structuredClone(base);
 }
 export const demoData = (): DemoDb => (demoDb ??= structuredClone(base));
 function saveDemo(): void {
   try {
-    const { items, deps } = demoData();
-    localStorage.setItem(demoKey, JSON.stringify({ items, deps }));
+    localStorage.setItem(demoKey, JSON.stringify(layerOf(demoData(), base)));
   } catch {
     /* private window: changes last for this visit */
   }
@@ -94,6 +158,54 @@ export function resetDemo(qc: QueryClient): void {
     /* nothing stored */
   }
   void qc.invalidateQueries({ queryKey: ['workspace'] });
+}
+
+/** Load the latest brain snapshot from the dev server and put this browser's edits back on top. */
+export async function reloadBrain(qc: QueryClient): Promise<boolean> {
+  if (base.meta?.source !== 'brain') return false;
+  const r = await fetch('/__local/snapshot', { cache: 'no-store' });
+  if (!r.ok) return false;
+  const next = (await r.json()) as DemoDb;
+  if (next.meta?.takenAt === base.meta?.takenAt) return false;
+  const layer = layerOf(demoData(), base);
+  base = next;
+  demoDb = withLayer(base, layer);
+  saveDemo();
+  await qc.invalidateQueries({ queryKey: ['workspace'] });
+  return true;
+}
+export const brainTakenAt = (): string | null =>
+  base.meta?.source === 'brain' ? (base.meta.takenAt ?? null) : null;
+
+// ---------- writing to the brain ----------
+
+/** Send one step change to the brain through the dev server. Says why in a message if the brain refuses. */
+async function writeBrain(docs: string[], change: Record<string, string>, note: string): Promise<boolean> {
+  try {
+    const r = await fetch('/__local/brain-step', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ docs, change, note }),
+    });
+    const body = (await r.json()) as {
+      ok: boolean;
+      error?: string;
+      results?: { doc: string; ok: boolean; error?: string }[];
+    };
+    if (body.ok) return true;
+    const why =
+      body.error ??
+      body.results
+        ?.filter((x) => !x.ok)
+        .map((x) => `${x.doc}: ${x.error}`)
+        .join('; ') ??
+      `error ${r.status}`;
+    toast({ text: `The brain did not accept this, so nothing changed: ${why}`, tone: 'error' });
+    return false;
+  } catch {
+    toast({ text: 'The brain could not be reached, so nothing changed.', tone: 'error' });
+    return false;
+  }
 }
 
 // ---------- actions ----------
@@ -173,10 +285,35 @@ export function useActions() {
     const ws = current();
     const before = ws?.items.find((i) => i.id === id);
     if (!before) return;
+    // Archiving something the brain holds would hide it here while the brain still has it: a step or promise is
+    // dropped in the brain instead; a goal, deal or investor is changed in the brain only.
+    if (patch.archived_at && brainRef(before)) {
+      if (brainLocked(before)) {
+        toast({ text: 'This comes from the brain; archive it there, or ask Grok.', tone: 'error' });
+        return;
+      }
+      const { archived_at: _ignored, ...rest } = patch;
+      patch = { ...rest, status: 'dropped' };
+    }
     const full = withActuals(before, patch);
     const undoPatch = Object.fromEntries(
       Object.keys(full).map((k) => [k, before[k as keyof ItemRow]]),
     ) as ItemPatch;
+
+    // Mirrored from the brain: the brain changes first, or nothing changes.
+    const bw = brainWrite(before, full, ws?.members ?? []);
+    if (bw.kind === 'refuse') {
+      toast({ text: bw.reason, tone: 'error' });
+      return;
+    }
+    if (bw.kind === 'write') {
+      const ok = await writeBrain(
+        bw.docs,
+        bw.change,
+        `${me.name} ${bw.summary} “${before.title.slice(0, 80)}”`,
+      );
+      if (!ok) return;
+    }
 
     if (DEMO) {
       const db = demoData();
@@ -194,8 +331,12 @@ export function useActions() {
         return;
       }
     }
-    if (!opts.quiet && opts.label)
-      toast({ text: opts.label, undo: () => void update(id, undoPatch, { quiet: true }) });
+    if (bw.kind === 'write') void reloadBrain(qc);
+    if (!opts.quiet && (opts.label || bw.kind === 'write'))
+      toast({
+        text: bw.kind === 'write' ? `${opts.label ?? 'Saved'}. The brain is updated too.` : opts.label!,
+        undo: () => void update(id, undoPatch, { quiet: true }),
+      });
   }
 
   async function createItem(n: NewItem): Promise<ItemRow | undefined> {
@@ -235,11 +376,17 @@ export function useActions() {
 
     if (DEMO) {
       const db = demoData();
-      const max = Math.max(0, ...db.items.map((i) => Number(i.key.replace('MNT-', '')) || 0));
+      // On the brain preview, items added here get their own key series (MNT-L1, MNT-L2, ...) so they never
+      // collide with numbers the brain's items take later.
+      const local = base.meta?.source === 'brain';
+      const max = Math.max(
+        0,
+        ...db.items.map((i) => Number(i.key.replace(local ? 'MNT-L' : 'MNT-', '')) || 0),
+      );
       const now = new Date().toISOString();
       const row: ItemRow = {
         id: crypto.randomUUID(),
-        key: `MNT-${max + 1}`,
+        key: local ? `MNT-L${max + 1}` : `MNT-${max + 1}`,
         priority: 3,
         progress: null,
         not_before: null,
@@ -271,7 +418,11 @@ export function useActions() {
 
   /** Archive, never delete. Undo brings it back. */
   async function archive(id: string): Promise<void> {
-    const title = current()?.items.find((i) => i.id === id)?.title ?? 'Item';
+    const item = current()?.items.find((i) => i.id === id);
+    // A brain item is dropped in the brain (or refused), never just hidden here; update() decides and says so.
+    if (item && brainRef(item))
+      return update(id, { archived_at: new Date().toISOString() }, { label: 'Dropped' });
+    const title = item?.title ?? 'Item';
     await update(id, { archived_at: new Date().toISOString() }, { quiet: true });
     if (!DEMO) setItems((items) => items.filter((i) => i.id !== id));
     toast({ text: `Archived “${title}”`, undo: () => void unarchive(id) });

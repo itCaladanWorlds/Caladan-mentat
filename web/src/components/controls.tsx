@@ -2,12 +2,14 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { ItemRow } from '@mentat/shared';
 import { useActions } from '../lib/store.ts';
+import { brainLocked } from '../lib/brainLink.ts';
 
 /** One press to finish (or reopen) a task, with Undo in the message. */
 export function DoneCheck({ item, size = 20 }: { item: ItemRow; size?: number }) {
   const { update } = useActions();
   const done = item.status === 'done';
-  if (item.kind === 'objective') return null;
+  // Objectives, and brain records (deals, investors, roadmap themes), are finished in the brain, not here.
+  if (item.kind === 'objective' || brainLocked(item)) return null;
   return (
     <button
       type="button"

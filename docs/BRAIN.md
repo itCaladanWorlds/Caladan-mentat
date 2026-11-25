@@ -39,6 +39,8 @@ Ordered by how much it matters to Mentat. None of these is done by this project 
 
 ## The bridge
 
+**Status (25 Nov 2026):** running in the local preview. The founders asked that Mentat and the brain be one source of truth with no discrepancy, so: the dev server re-reads the brain every 2 minutes and after every write; steps and promises write through with `brain_step` on every record holding them (under Claude's key until the `mentat` key exists); goals, deals, investors and roadmap themes are read-only in Mentat; on every refresh the brain's title, status, date and owner win. Mentat's own details (effort, order, links, steps, notes) still live only in the browser until Mentat's database runs, which is the one remaining gap: Eugenio's and Alex's Mentat-only details are not shared yet. `brain-sync` below is the server version of the same rules.
+
 ### Ownership: one home per fact
 
 | Fact | Master | Mentat's part |

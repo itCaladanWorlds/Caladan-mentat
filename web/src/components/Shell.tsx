@@ -7,6 +7,7 @@ import { Person } from './bits.tsx';
 import { AskButton } from './AskMentat.tsx';
 import { useQueryClient } from '@tanstack/react-query';
 import { demoData, resetDemo } from '../lib/store.ts';
+import { ago, useBrainSync } from '../lib/brainSync.ts';
 
 const NAV = [
   { to: '/', label: 'Today', phone: true, icon: 'M3 8.5 8 4l5 4.5V13H3z' },
@@ -163,18 +164,19 @@ function DemoBar() {
   const qc = useQueryClient();
   const { members, meta } = demoData();
   const fromBrain = meta?.source === 'brain';
-  const taken = meta?.takenAt ? new Date(meta.takenAt) : null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-1.5 text-xs text-muted md:px-6">
-      <span className="font-medium text-ink2">{fromBrain ? 'Brain preview' : 'Demo data'}</span>
-      <span className="hidden sm:inline">
-        {fromBrain && taken
-          ? `Read from the brain ${taken.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Edits stay in this browser; the brain is not changed.`
-          : 'Invented workspace. Changes stay in this browser.'}
-      </span>
-      <button onClick={() => resetDemo(qc)} className="underline-offset-2 hover:text-ink hover:underline">
-        Reset
-      </button>
+      {fromBrain ? (
+        <BrainFreshness />
+      ) : (
+        <>
+          <span className="font-medium text-ink2">Demo data</span>
+          <span className="hidden sm:inline">Invented workspace. Changes stay in this browser.</span>
+          <button onClick={() => resetDemo(qc)} className="underline-offset-2 hover:text-ink hover:underline">
+            Reset
+          </button>
+        </>
+      )}
       <label className="ml-auto flex items-center gap-1.5">
         View as
         <select
@@ -190,5 +192,40 @@ function DemoBar() {
         </select>
       </label>
     </div>
+  );
+}
+
+/** Brain preview: how fresh the brain data is, kept current by the dev server; a refresh on demand. */
+function BrainFreshness() {
+  const { status, takenAt, busy, refreshNow } = useBrainSync();
+  const failing = status?.lastError;
+  return (
+    <>
+      <span className="flex items-center gap-1.5 font-medium text-ink2">
+        <span
+          aria-hidden
+          className="size-1.5 rounded-full"
+          style={{
+            background: failing ? 'var(--bad)' : busy || status?.refreshing ? 'var(--warn)' : 'var(--good)',
+          }}
+        />
+        Brain
+      </span>
+      <span title={takenAt ? new Date(takenAt).toLocaleString('en-GB') : undefined}>
+        {busy || status?.refreshing ? 'Updating…' : `updated ${ago(takenAt)}`}
+        {failing && <span className="text-bad"> · last update failed</span>}
+      </span>
+      <span className="hidden lg:inline">
+        Refreshes every {status?.everyMinutes ?? 5} min. Your edits stay in this browser; the brain itself is
+        not changed.
+      </span>
+      <button
+        onClick={() => void refreshNow()}
+        disabled={busy}
+        className="underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
+      >
+        Refresh now
+      </button>
+    </>
   );
 }

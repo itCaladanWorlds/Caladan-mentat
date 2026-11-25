@@ -14,6 +14,7 @@ import {
 } from '../lib/tree.ts';
 import { DoneCheck, ProgressBar, QuickAdd, Chip } from './controls.tsx';
 import { useAsk } from './AskMentat.tsx';
+import { brainLocked, brainRef } from '../lib/brainLink.ts';
 import { KindMark, Person, StatusGlyph, shortDay } from './bits.tsx';
 
 const STATUS_WORD: Record<Status, string> = {
@@ -66,6 +67,8 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
   const crumbs = ancestors(ws, item);
   const obj = objectiveOf(ws, item);
   const closed = isClosed(item);
+  const fromBrain = brainRef(item);
+  const locked = brainLocked(item);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState(item.title);
   const [desc, setDesc] = useState(item.description ?? '');
@@ -96,6 +99,17 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
+        {fromBrain && (
+          <p className="flex items-start gap-2 rounded-lg border border-line bg-raised px-3 py-2 text-xs text-ink2">
+            <span aria-hidden className="mt-1 size-1.5 shrink-0 rounded-full bg-good" />
+            <span>
+              {locked
+                ? 'From the brain. Its title, status, owner and date are kept there: change them in the brain or ask Grok. Effort, steps and notes are yours to set here.'
+                : 'From the brain. Changing its title, status, owner or date here changes it in the brain too, on every record it is written on.'}
+            </span>
+          </p>
+        )}
+
         {crumbs.length > 0 && (
           <nav aria-label="Part of" className="flex flex-wrap items-center gap-1 text-xs text-muted">
             {crumbs.map((c, i) => (
@@ -134,6 +148,7 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
               }
             }}
             aria-label="Title"
+            readOnly={locked}
             className={`field-sizing-content min-h-9 w-full resize-none rounded-md bg-transparent px-1 py-1 text-xl font-semibold leading-snug hover:bg-tint focus:bg-tint ${closed ? 'text-muted line-through' : ''}`}
           />
         </div>
@@ -214,9 +229,10 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
                 <button
                   key={s}
                   role="radio"
+                  disabled={locked}
                   aria-checked={item.status === s}
                   onClick={() => void update(item.id, { status: s })}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors duration-150 ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
                     item.status === s
                       ? 'border-accent bg-accent-soft font-medium text-ink'
                       : 'border-line text-ink2 hover:bg-tint'
@@ -253,7 +269,8 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
               value={item.assignee_id ?? ''}
               onChange={(e) => void update(item.id, { assignee_id: e.target.value || null })}
               aria-label="Owner"
-              className="h-8 flex-1 rounded-md border border-line-strong bg-surface px-2"
+              disabled={locked}
+              className="h-8 flex-1 rounded-md border border-line-strong bg-surface px-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Unassigned</option>
               {ws.members
@@ -299,7 +316,8 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
                 })
               }
               aria-label={item.kind === 'objective' ? 'Target date' : 'Due date'}
-              className="h-8 rounded-md border border-line-strong bg-surface px-2"
+              disabled={locked}
+              className="h-8 rounded-md border border-line-strong bg-surface px-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
             {item.due_on && (
               <label className="flex items-center gap-1.5 text-xs text-muted">
