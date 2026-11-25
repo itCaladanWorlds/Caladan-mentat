@@ -1,0 +1,56 @@
+/* Design tokens, copied from the Caladan control room (Caladan Brain/control-room/css/base.css, 25 Nov 2026) so the
+   two products feel like one. Same names, same meaning (docs/DESIGN.md). Components use these, never raw values. */
+:root {
+  /* surfaces: page, panel, a well inside a panel, a raised layer (drawer, menus) */
+  --bg: #f3f4f7; --surface: #ffffff; --raised: #f1f3f6; --tint: #eceff3; --overlay: #ffffff;
+  --ink: #0d1117; --ink2: #3f4957; --muted: #6a7483; --line: rgb(15 23 42 / .09); --line-strong: rgb(15 23 42 / .16);
+  --accent: #1a73e8; --accent-ink: #ffffff; --accent-soft: rgb(26 115 232 / .12);
+  --eug: #e08a00; --alex: #8048e0; --both: #00a896;
+  --good: #16803a; --warn: #e39b00; --warn-ink: #e39b00; --bad: #c4291f;
+  --s1: #1f7ae8; --s2: #f0602a; --s3: #12b07a; --s4: #0bb3c9; --s5: #e85a9c; --s0: #97a1ad;
+  --brand-grad: linear-gradient(135deg, #f3c9a6 0%, #b9a4ec 30%, #2f7cf6 62%, #3ccbd0 100%);
+  --brand-black: #07090c;
+  --shadow-1: 0 1px 2px rgb(16 24 40 / .05), 0 1px 3px rgb(16 24 40 / .05);
+  --shadow-2: 0 2px 4px rgb(16 24 40 / .05), 0 8px 24px rgb(16 24 40 / .08);
+  --shadow-pop: 0 12px 32px rgb(16 24 40 / .16), 0 2px 6px rgb(16 24 40 / .08);
+  --scrim: rgb(15 20 30 / .32);
+
+  --font-display: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* type scale: 12 meta, 13 secondary, 14 body, 16 lead, 20 titles and tile figures, 30 hero figures */
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 20px; --t-2xl: 30px;
+  /* space scale (4-point) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  /* radius */
+  --r-sm: 6px; --r: 10px; --r-lg: 16px; --r-xl: 20px;
+  /* motion: one easing, three durations (hover and press; small things appearing or leaving; sheets and values changing) */
+  --ease: cubic-bezier(.22, 1, .36, 1); --d1: 150ms; --d2: 220ms; --d3: 420ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090b0f; --surface: #11151b; --raised: #171c24; --tint: #1b212a; --overlay: #141920;
+    --ink: #eef1f5; --ink2: #b4bdc9; --muted: #808b9a; --line: rgb(255 255 255 / .075); --line-strong: rgb(255 255 255 / .14);
+    --accent: #4da6ff; --accent-ink: #06101f; --accent-soft: rgb(77 166 255 / .18);
+    --eug: #ffb547; --alex: #c08bff; --both: #3de0c8;
+    --good: #4ccb78; --warn: #ffc83d; --warn-ink: #ffc83d; --bad: #ff6f61;
+    --s1: #4da6ff; --s2: #ff7a45; --s3: #4ce39a; --s4: #33e6f0; --s5: #ff6fd8; --s0: #8792a3;
+    --shadow-1: inset 0 1px 0 rgb(255 255 255 / .035);
+    --shadow-2: inset 0 1px 0 rgb(255 255 255 / .04), 0 8px 24px rgb(0 0 0 / .35);
+    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 60px rgb(0 0 0 / .55);
+    --scrim: rgb(0 0 0 / .55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #090b0f; --surface: #11151b; --raised: #171c24; --tint: #1b212a; --overlay: #141920;
+  --ink: #eef1f5; --ink2: #b4bdc9; --muted: #808b9a; --line: rgb(255 255 255 / .075); --line-strong: rgb(255 255 255 / .14);
+  --accent: #4da6ff; --accent-ink: #06101f; --accent-soft: rgb(77 166 255 / .18);
+  --eug: #ffb547; --alex: #c08bff; --both: #3de0c8;
+  --good: #4ccb78; --warn: #ffc83d; --warn-ink: #ffc83d; --bad: #ff6f61;
+  --s1: #4da6ff; --s2: #ff7a45; --s3: #4ce39a; --s4: #33e6f0; --s5: #ff6fd8; --s0: #8792a3;
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / .035);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / .04), 0 8px 24px rgb(0 0 0 / .35);
+  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 60px rgb(0 0 0 / .55);
+  --scrim: rgb(0 0 0 / .55);
+  color-scheme: dark;
+}

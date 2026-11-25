@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+# supabase local
+supabase/.branches/
+supabase/.temp/
+# python
+.venv/
+__pycache__/
+# os and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# test output
+playwright-report/
+test-results/

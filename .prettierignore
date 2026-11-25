@@ -1,0 +1,6 @@
+node_modules
+dist
+supabase/seed.sql
+web/src/demo/seed.json
+docs
+*.md
