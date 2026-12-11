@@ -102,6 +102,9 @@ export function localApi(): Plugin {
         if (origin && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin))
           return send(res, 403, { error: 'forbidden' });
         if (!BRAIN_AVAILABLE) return send(res, 404, { error: 'The brain folder is not on this computer.' });
+        // Off by default (docs/REVIEW-2026-11-25.md, section 8). Refused here even if a client asks.
+        if (process.env.MENTAT_BRAIN_WRITE !== '1')
+          return send(res, 403, { ok: false, error: 'Writing to the brain from Mentat is switched off.' });
         try {
           const results = await brainStep(JSON.parse(await readBody(req)));
           const ok = results.every((r) => r.ok);

@@ -24,7 +24,7 @@ export function DoneCheck({ item, size = 20 }: { item: ItemRow; size?: number })
           { label: done ? 'Reopened' : 'Done. Nice.' },
         );
       }}
-      className="group/check inline-flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
+      className="group/check inline-flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
       style={{ width: size + 8, height: size + 8 }}
     >
       <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden>

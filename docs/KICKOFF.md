@@ -1,5 +1,7 @@
 # Mentat: kickoff
 
+> **Superseded (25 Nov 2026).** The build order is now the change list in [REVIEW-2026-11-25.md](REVIEW-2026-11-25.md), section 6, starting with [WORK-ZONE.md](WORK-ZONE.md). The briefs in `briefs/` predate that decision; 11 (engine) still stands as written, the others need rewriting against the work zone before use.
+
 How to go from these documents to a running tool with Opus agents. Read [PLAN.md](PLAN.md) "Decisions to confirm" first; the briefs assume the defaults.
 
 ## Human setup

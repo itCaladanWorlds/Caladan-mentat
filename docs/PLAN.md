@@ -1,5 +1,7 @@
 # Mentat: plan
 
+> **Superseded in part (25 Nov 2026).** The founders decided that work lives in the brain's own database as a "work zone", with Mentat as its window. Where this file says Mentat has a separate Supabase project, or describes a sync, mirror or `brain-sync`, read [WORK-ZONE.md](WORK-ZONE.md) instead. The rest (principles, views, engine, agents) stands.
+
 ## The problem
 
 Monday was bought and barely used. The one board holds 37 items: admin chores, seven workstream headings with nothing under them, and Granola meeting notes pasted in as items with two AI automations that cut text between headings. No item has a due date, a priority or a dependency. Last touched mid-October.

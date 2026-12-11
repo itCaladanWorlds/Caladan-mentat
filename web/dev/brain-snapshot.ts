@@ -217,12 +217,18 @@ async function build(): Promise<SnapshotSummary> {
     parent: string,
     stream: string,
     fallbackOwner?: unknown,
+    /** The action exactly as the brain holds it, when the title shown here has a name put in front. */
+    rawAction: string = n.action,
   ) {
     const due = day(n.date);
     const k = stepKey(due ?? '', n.action);
+    // What brain_step compares against (patch 7): the brain's own step key for this record.
+    const brainKey = stepKey(due ?? '', rawAction);
     const existing = stepItem.get(k);
     if (existing) {
-      (existing.source_ref as { docs: string[] }).docs.push(doc);
+      const ref = existing.source_ref as { docs: string[]; expect: Record<string, string> };
+      ref.docs.push(doc);
+      ref.expect[doc] = brainKey;
       return;
     }
     seen.add(k);
@@ -235,7 +241,7 @@ async function build(): Promise<SnapshotSummary> {
       stream,
       status: closed ? str(n.status) : 'todo',
       assignee: ownerOf(n.who, fallbackOwner),
-      ref: { brain: doc, docs: [doc], kind: 'step', step: k },
+      ref: { brain: doc, docs: [doc], kind: 'step', step: k, expect: { [doc]: brainKey } },
       estimate: QUICK,
     });
     stepItem.set(
@@ -358,7 +364,12 @@ async function build(): Promise<SnapshotSummary> {
     const due = day(c.due);
     const k = stepKey(due ?? '', str(c.what));
     if (seen.has(k)) {
-      (stepItem.get(k)?.source_ref as { docs?: string[] } | undefined)?.docs?.push(`commitments/${c.id}`);
+      const ref = stepItem.get(k)?.source_ref as
+        { docs: string[]; expect: Record<string, string> } | undefined;
+      if (ref) {
+        ref.docs.push(`commitments/${c.id}`);
+        ref.expect[`commitments/${c.id}`] = k;
+      }
       continue;
     }
     seen.add(k);
@@ -374,7 +385,12 @@ async function build(): Promise<SnapshotSummary> {
       stream: 'Network',
       assignee: ownerOf(c.who),
       description: to ? `To: ${to}` : null,
-      ref: { brain: `commitments/${c.id}`, docs: [`commitments/${c.id}`], kind: 'promise' },
+      ref: {
+        brain: `commitments/${c.id}`,
+        docs: [`commitments/${c.id}`],
+        kind: 'promise',
+        expect: { [`commitments/${c.id}`]: k },
+      },
     });
     stepItem.set(k, items.at(-1)!);
   }
@@ -399,6 +415,7 @@ async function build(): Promise<SnapshotSummary> {
       rel,
       tags.includes('investor') ? 'Raise' : tags.includes('customer') ? 'Customers' : 'Network',
       n.owner,
+      nx.action,
     );
   }
 
@@ -487,6 +504,8 @@ async function build(): Promise<SnapshotSummary> {
 
 export interface StepWrite {
   docs: string[];
+  /** The step each record held when Mentat last read it; the brain refuses if any has changed (patch 7). */
+  expect: Record<string, string>;
   change: { status?: 'open' | 'done' | 'dropped'; date?: string; action?: string; who?: string };
   note: string;
 }
@@ -513,10 +532,15 @@ export async function brainStep(w: StepWrite): Promise<{ doc: string; ok: boolea
     throw new Error('bad title');
   if (c.who !== undefined && !['Eugenio', 'Alex'].includes(c.who))
     throw new Error('who must be Eugenio or Alex');
+  if (!w.expect || typeof w.expect !== 'object' || !w.docs.every((d) => typeof w.expect[d] === 'string'))
+    throw new Error('expect must give the step read on every record');
   const note = `Mentat: ${String(w.note ?? '').slice(0, 200)}`;
+  // Every record or none, and only if each still holds the step Mentat showed.
   return call<{ doc: string; ok: boolean; error?: string }[]>('brain_step', {
     docs: w.docs,
     change: c,
     note,
+    expect: Object.fromEntries(w.docs.map((d) => [d, w.expect[d]])),
+    all_or_none: true,
   });
 }

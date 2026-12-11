@@ -180,12 +180,17 @@ export const brainTakenAt = (): string | null =>
 // ---------- writing to the brain ----------
 
 /** Send one step change to the brain through the dev server. Says why in a message if the brain refuses. */
-async function writeBrain(docs: string[], change: Record<string, string>, note: string): Promise<boolean> {
+async function writeBrain(
+  docs: string[],
+  expect: Record<string, string>,
+  change: Record<string, string>,
+  note: string,
+): Promise<boolean> {
   try {
     const r = await fetch('/__local/brain-step', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ docs, change, note }),
+      body: JSON.stringify({ docs, expect, change, note }),
     });
     const body = (await r.json()) as {
       ok: boolean;
@@ -289,7 +294,10 @@ export function useActions() {
     // dropped in the brain instead; a goal, deal or investor is changed in the brain only.
     if (patch.archived_at && brainRef(before)) {
       if (brainLocked(before)) {
-        toast({ text: 'This comes from the brain; archive it there, or ask Grok.', tone: 'error' });
+        toast({
+          text: 'This comes from the brain, which Mentat only reads for now. Change it in the brain, or ask Grok.',
+          tone: 'error',
+        });
         return;
       }
       const { archived_at: _ignored, ...rest } = patch;
@@ -309,10 +317,15 @@ export function useActions() {
     if (bw.kind === 'write') {
       const ok = await writeBrain(
         bw.docs,
+        bw.expect,
         bw.change,
         `${me.name} ${bw.summary} “${before.title.slice(0, 80)}”`,
       );
-      if (!ok) return;
+      if (!ok) {
+        // The brain refused (often: the step changed there). Show what the brain holds now.
+        void reloadBrain(qc);
+        return;
+      }
     }
 
     if (DEMO) {

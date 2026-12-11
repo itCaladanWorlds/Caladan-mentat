@@ -216,8 +216,8 @@ function BrainFreshness() {
         {failing && <span className="text-bad"> · last update failed</span>}
       </span>
       <span className="hidden lg:inline">
-        Refreshes every {status?.everyMinutes ?? 5} min. Your edits stay in this browser; the brain itself is
-        not changed.
+        Refreshes every {status?.everyMinutes ?? 2} min. Mentat only reads the brain for now; effort, steps
+        and notes you add stay in this browser.
       </span>
       <button
         onClick={() => void refreshNow()}

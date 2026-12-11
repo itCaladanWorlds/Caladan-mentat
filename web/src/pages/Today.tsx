@@ -17,11 +17,6 @@ const addDays = (d: string, n: number) => {
   return t.toISOString().slice(0, 10);
 };
 
-function greeting(): string {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-}
-
 export function Today() {
   const me = useMe();
   const { data: ws, isPending } = useWorkspace();
@@ -33,7 +28,6 @@ export function Today() {
     () => (ws && sched ? sections(ws, sched, me.id, today) : null),
     [ws, sched, me.id, today],
   );
-  const first = me.name.split(' ')[0];
   const dateLine = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -46,7 +40,7 @@ export function Today() {
         <header className="flex flex-col gap-1">
           <p className="text-sm text-muted">{dateLine}</p>
           <h1 id="today-title" className="text-2xl font-semibold tracking-tight">
-            {greeting()}, {first}
+            Today
           </h1>
           {plan && (
             <p className="text-md text-ink2">

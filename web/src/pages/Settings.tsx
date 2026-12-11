@@ -243,15 +243,16 @@ export function Settings() {
             <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
               {meta?.source === 'brain' ? (
                 <p>
-                  A read-only copy of the Caladan brain, taken{' '}
+                  The Caladan brain, last read{' '}
                   {new Date(meta.takenAt).toLocaleString('en-GB', {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
                     minute: '2-digit',
                   })}
-                  . Edits you make here stay in this browser and do not change the brain. To refresh, run{' '}
-                  <code className="rounded-sm bg-tint px-1">npm run brain:snapshot</code> and reload.
+                  . It refreshes on its own every two minutes. Mentat only reads the brain for now: change
+                  brain steps in the brain or through Grok. Effort, steps, notes and anything Mentat added
+                  stay in this browser until Mentat has its own database.
                 </p>
               ) : (
                 <p>An invented workspace for trying things out.</p>

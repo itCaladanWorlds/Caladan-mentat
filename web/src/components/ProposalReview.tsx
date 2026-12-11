@@ -192,7 +192,7 @@ export function ProposalReview({
                       {stream(o.item.workstream_id) && <span>{stream(o.item.workstream_id)}</span>}
                       {w.length > 0 && <span>after {w.join(', ')}</span>}
                     </div>
-                    {o.why && <p className="text-xs text-muted italic">{o.why}</p>}
+                    {o.why && <p className="text-xs text-muted">{o.why}</p>}
                   </div>
                   <Person member={member(o.item.assignee_id)} />
                 </li>
@@ -250,7 +250,7 @@ export function ProposalReview({
                       Archive <span className="font-medium">{name(o.id)}</span>
                     </span>
                   )}
-                  {'why' in o && o.why && <p className="text-xs text-muted italic">{o.why}</p>}
+                  {'why' in o && o.why && <p className="text-xs text-muted">{o.why}</p>}
                 </div>
               </li>
             ))}

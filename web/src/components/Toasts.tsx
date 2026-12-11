@@ -11,7 +11,7 @@ export function Toasts() {
         <div
           key={t.id}
           role={t.tone === 'error' ? 'alert' : 'status'}
-          className="pointer-events-auto flex max-w-md items-center gap-3 rounded-lg bg-[var(--ink)] px-4 py-2.5 text-sm text-[var(--bg)] shadow-pop"
+          className="enter-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-lg bg-[var(--ink)] px-4 py-2.5 text-sm text-[var(--bg)] shadow-pop"
         >
           <span>{t.text}</span>
           {t.undo && (

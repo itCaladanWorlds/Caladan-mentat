@@ -49,7 +49,7 @@ export function ItemDrawer() {
       />
       <aside
         aria-label={`${item.key}: ${item.title}`}
-        className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-surface shadow-pop md:inset-y-0 md:left-auto md:right-0 md:w-[440px] md:border-l md:border-line"
+        className="enter-side fixed inset-0 z-40 flex flex-col overflow-hidden bg-surface shadow-pop md:inset-y-0 md:left-auto md:right-0 md:w-[440px] md:border-l md:border-line"
       >
         <Body key={item.id} item={item} ws={ws} />
       </aside>
@@ -104,7 +104,7 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
             <span aria-hidden className="mt-1 size-1.5 shrink-0 rounded-full bg-good" />
             <span>
               {locked
-                ? 'From the brain. Its title, status, owner and date are kept there: change them in the brain or ask Grok. Effort, steps and notes are yours to set here.'
+                ? 'From the brain, which Mentat only reads for now. Its title, status, owner and date change in the brain (ask Grok). Effort, steps and notes are yours to set here.'
                 : 'From the brain. Changing its title, status, owner or date here changes it in the brain too, on every record it is written on.'}
             </span>
           </p>
@@ -202,7 +202,14 @@ function Body({ item, ws }: { item: ItemRow; ws: Workspace }) {
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-xs text-ink2 transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-ink"
             >
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden className="text-accent">
-                <path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5z" fill="currentColor" />
+                <path
+                  d="m3 4.5 3.5 3.5L3 11.5M8.5 11.5H13"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               {n === 0
                 ? kids.length === 0 && item.kind !== 'milestone'

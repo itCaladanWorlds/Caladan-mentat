@@ -87,3 +87,32 @@ body {
   border-radius: var(--r-sm);
   animation: shimmer 900ms var(--ease) infinite alternate;
 }
+
+/* Entrances: one short fade and rise, on things that appear because the person asked (a sheet, a dialog, a message).
+   Never on lists or cards that redraw on refresh. Transform and opacity only; off under reduced motion (above). */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter-rise {
+  animation: enter-rise var(--d2) var(--ease) both;
+}
+.enter-side {
+  animation: enter-side var(--d3) var(--ease) both;
+}
+.enter-fade {
+  animation: enter-fade var(--d2) var(--ease) both;
+}

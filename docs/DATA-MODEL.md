@@ -1,5 +1,7 @@
 # Mentat: data model
 
+> **Superseded in part (25 Nov 2026).** The founders decided that work lives in the brain's own database as a "work zone", with Mentat as its window. Where this file says Mentat has a separate Supabase project, or describes a sync, mirror or `brain-sync`, read [WORK-ZONE.md](WORK-ZONE.md) instead. The rest (principles, views, engine, agents) stands.
+
 Postgres in Mentat's own Supabase project. Tables in `public`, helper functions in `private`. Every table has row level security on. This file and `packages/shared` are the contract; change them together, through the integrating session.
 
 ## Tables

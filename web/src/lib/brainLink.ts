@@ -7,12 +7,20 @@
 import type { ItemRow, MemberRow, Status } from '@mentat/shared';
 import type { ItemPatch } from './store.ts';
 
+/** Write-back to the live brain is OFF (25 Nov 2026, founders' decision after docs/REVIEW-2026-11-25.md section 8):
+    a write could land on a step replaced since the last read, and a partly failed write was reported as no change.
+    While off, everything mirrored from the brain is read-only in Mentat. Turn on only with the guard in A0, and
+    set MENTAT_BRAIN_WRITE=1 for the dev server as well. */
+export const BRAIN_WRITE_ENABLED = false;
+
 export type BrainKind = 'step' | 'promise' | 'record';
 
 export interface BrainRef {
   brain: string;
   kind?: BrainKind;
   docs?: string[];
+  /** Per record, the brain's key for the step as last read. Sent with every write so a replaced step is refused. */
+  expect?: Record<string, string>;
 }
 
 /** The fields the brain holds for a mirrored item. Mentat never keeps its own version of these. */
@@ -24,9 +32,12 @@ export const brainRef = (i: Pick<ItemRow, 'source' | 'source_ref'>): BrainRef | 
     : null;
 
 /** Brain fields are read-only for this item (a goal, deal, investor or roadmap theme). */
-export const brainLocked = (i: Pick<ItemRow, 'source' | 'source_ref'>): boolean => {
+export const brainLocked = (
+  i: Pick<ItemRow, 'source' | 'source_ref'>,
+  writeEnabled: boolean = BRAIN_WRITE_ENABLED,
+): boolean => {
   const r = brainRef(i);
-  return !!r && r.kind !== 'step' && r.kind !== 'promise';
+  return !!r && (!writeEnabled || (r.kind !== 'step' && r.kind !== 'promise'));
 };
 
 /** Mentat's finer statuses all mean "open" to the brain. */
@@ -36,19 +47,31 @@ export const brainStatus = (s: Status): 'open' | 'done' | 'dropped' =>
 export type BrainWrite =
   | { kind: 'none' }
   | { kind: 'refuse'; reason: string }
-  | { kind: 'write'; docs: string[]; change: Record<string, string>; summary: string };
+  | {
+      kind: 'write';
+      docs: string[];
+      expect: Record<string, string>;
+      change: Record<string, string>;
+      summary: string;
+    };
 
 /** What a change to this item means for the brain. */
-export function brainWrite(item: ItemRow, patch: ItemPatch, members: MemberRow[]): BrainWrite {
+export function brainWrite(
+  item: ItemRow,
+  patch: ItemPatch,
+  members: MemberRow[],
+  writeEnabled: boolean = BRAIN_WRITE_ENABLED,
+): BrainWrite {
   const r = brainRef(item);
   const touched = BRAIN_FIELDS.filter(
     (f) => f in patch && JSON.stringify(patch[f]) !== JSON.stringify(item[f]),
   );
   if (!r || touched.length === 0) return { kind: 'none' };
-  if (brainLocked(item))
+  if (brainLocked(item, writeEnabled))
     return {
       kind: 'refuse',
-      reason: 'This comes from the brain. Change its title, status, owner or date there, or ask Grok.',
+      reason:
+        'This comes from the brain, which Mentat only reads for now. Change it in the brain, or ask Grok.',
     };
   const docs = r.docs?.length ? r.docs : [r.brain];
   const change: Record<string, string> = {};
@@ -78,5 +101,12 @@ export function brainWrite(item: ItemRow, patch: ItemPatch, members: MemberRow[]
   }
   // A Mentat-only status refinement (to do, doing, waiting) touches nothing the brain holds.
   if (Object.keys(change).length === 0) return { kind: 'none' };
-  return { kind: 'write', docs, change, summary: said.join(', ') };
+  const expect = r.expect ?? {};
+  if (!docs.every((d) => typeof expect[d] === 'string'))
+    return {
+      kind: 'refuse',
+      reason:
+        'This step has not been read from the brain recently enough to change it safely. Refresh and try again.',
+    };
+  return { kind: 'write', docs, expect, change, summary: said.join(', ') };
 }

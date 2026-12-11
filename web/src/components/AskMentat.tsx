@@ -48,7 +48,14 @@ export function AskButton({ compact = false }: { compact?: boolean }) {
       }`}
     >
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-        <path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5z" fill="currentColor" />
+        <path
+          d="m3 4.5 3.5 3.5L3 11.5M8.5 11.5H13"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       Ask Mentat
       {!compact && (
@@ -65,7 +72,7 @@ export function AskMentat() {
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--scrim)] md:p-10"
+      className="enter-fade fixed inset-0 z-50 flex items-start justify-center bg-[var(--scrim)] md:p-10"
       onClick={hide}
     >
       <div
@@ -73,7 +80,7 @@ export function AskMentat() {
         aria-modal="true"
         aria-label="Ask Mentat"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-2xl flex-col overflow-hidden bg-surface shadow-pop md:h-auto md:max-h-[85vh] md:rounded-xl md:border md:border-line"
+        className="enter-rise flex h-full w-full max-w-2xl flex-col overflow-hidden bg-surface shadow-pop md:h-auto md:max-h-[85vh] md:rounded-xl md:border md:border-line"
       >
         <Body />
       </div>
@@ -154,7 +161,14 @@ function Body() {
     <>
       <header className="flex items-center gap-2 border-b border-line px-4 py-3">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="text-accent">
-          <path d="M8 1.8 9.5 6.5 14.2 8 9.5 9.5 8 14.2 6.5 9.5 1.8 8 6.5 6.5z" fill="currentColor" />
+          <path
+            d="m3 4.5 3.5 3.5L3 11.5M8.5 11.5H13"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         <h2 className="font-semibold">Ask Mentat</h2>
         {focus && (
