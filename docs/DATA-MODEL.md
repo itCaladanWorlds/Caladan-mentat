@@ -140,3 +140,17 @@ Same shape as the brain, so Grok needs nothing new: `POST {MENTAT_URL}/rest/v1/r
 | `mentat_brief` | For one person: what is due, what is at risk, what is waiting on them, in at most twelve lines |
 
 The manual bots read is `docs/BOTS.md`, written in the bridge brief, served from the app's public path and from `mentat_manual()` so it works whether or not the repository is public.
+
+## Streams
+
+Added 11 Dec 2026. Two kinds of work must never mix in a view:
+
+| Stream | What it holds | Where it comes from |
+| --- | --- | --- |
+| `build` | The product build plan: tasks agents carry out, and the founder's own tasks and approvals for it | The foundations plan seed (`docs/briefs/40-foundations-plan.md`) |
+| `company` | Everything else a person does: mail, partners, raise, hiring, legal, promises | The brain, meetings, people |
+
+- The stream is the custom field `fields.stream` (`build` or `company`). An item without one takes its nearest ancestor's; an item with none anywhere is `company`. So one field on an objective puts its whole tree in a stream, and everything mirrored from the brain is `company` without being touched. Code: `streamOf` in `packages/shared/src/stream.ts`.
+- `fields.owner_key` = `agent` marks work an agent carries out rather than a person (`isAgentOwned`). Agents are not members.
+- The scope bar (stream, and whose work: everyone, mine, agents, or one person) filters what Today, Work, Board and Roadmap show (`web/src/lib/scope.ts`). It never changes the schedule: dates are always computed from the whole workspace.
+- A bot that starts work on its own (the build orchestrator) may only ever be given `build` items. That rule belongs in the bot door (`work_list` with a stream argument) when it is built; until then nothing starts work from Mentat.

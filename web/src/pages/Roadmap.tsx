@@ -6,6 +6,7 @@ import { useMemo, useState, type PointerEvent as RPointerEvent } from 'react';
 import { buildInput, type ItemRow, type Output } from '@mentat/shared';
 import { diff as diffOf, schedule } from '@mentat/engine';
 import { todayISO, useSchedule, useWorkspace, type Workspace } from '../lib/data.ts';
+import { useScoped } from '../lib/scope.ts';
 import { useActions, useOpenItem } from '../lib/store.ts';
 import { isClosed, objectiveOf, streamColour } from '../lib/tree.ts';
 import { Chip } from '../components/controls.tsx';
@@ -77,7 +78,8 @@ export function Roadmap() {
   const shown = draft ?? base;
   const delta = useMemo(() => (base && draft ? diffOf(base, draft) : null), [base, draft]);
 
-  const rows = useMemo(() => (ws ? rowsOf(ws, collapsed, showDone) : []), [ws, collapsed, showDone]);
+  const view = useScoped(ws);
+  const rows = useMemo(() => (view ? rowsOf(view, collapsed, showDone) : []), [view, collapsed, showDone]);
   const range = useMemo(() => {
     if (!shown || !ws) return { start: today - 7, end: today + 90 };
     let s = today - 7;

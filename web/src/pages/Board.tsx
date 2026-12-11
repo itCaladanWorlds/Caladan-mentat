@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 import type { ItemRow, ItemSchedule, Status } from '@mentat/shared';
 import { useSchedule, type Workspace } from '../lib/data.ts';
+import { useScoped } from '../lib/scope.ts';
 import { useActions, useOpenItem, type ItemPatch, type NewItem } from '../lib/store.ts';
 import {
   ancestors,
@@ -117,7 +118,8 @@ function buildColumns(ws: Workspace, by: GroupBy, sched: Record<string, ItemSche
 
 export function Board({ ws, by }: { ws: Workspace; by: GroupBy }) {
   const sched = useSchedule(ws);
-  const columns = useMemo(() => buildColumns(ws, by, sched?.items), [ws, by, sched]);
+  const view = useScoped(ws);
+  const columns = useMemo(() => buildColumns(view ?? ws, by, sched?.items), [view, ws, by, sched]);
   return (
     <div className="flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 py-4 md:snap-none md:px-6">
       {columns.map((c) => (

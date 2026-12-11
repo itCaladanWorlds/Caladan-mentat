@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { ItemRow, ItemSchedule, MemberRow } from '@mentat/shared';
 import { create } from 'zustand';
 import { useSchedule, useWorkspace, type Workspace } from '../lib/data.ts';
+import { useScoped } from '../lib/scope.ts';
 import { KindMark, Person, StatusLabel, shortDay } from '../components/bits.tsx';
 import { DoneCheck, QuickAdd } from '../components/controls.tsx';
 import { useMe } from '../lib/session.tsx';
@@ -83,7 +84,8 @@ export function Work() {
   const { data: ws, isPending, error } = useWorkspace();
   const sched = useSchedule(ws);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
-  const rows = useMemo(() => (ws ? flatten(ws, collapsed) : []), [ws, collapsed]);
+  const view = useScoped(ws);
+  const rows = useMemo(() => (view ? flatten(view, collapsed) : []), [view, collapsed]);
   const people = useMemo(() => new Map((ws?.members ?? []).map((m) => [m.id, m])), [ws]);
   const open = ws?.items.filter((i) => i.status !== 'done' && i.status !== 'dropped').length ?? 0;
 

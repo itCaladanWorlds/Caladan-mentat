@@ -27,6 +27,7 @@ React + TypeScript + Vite single-page app (`web/`), Supabase (Postgres, Auth, RL
 ## Decisions
 
 - **Work is a zone of the brain; Mentat is its window** (founders, 25 Nov 2026; `docs/WORK-ZONE.md`). One database, one row per step, read and written by Mentat and every bot alike. No sync, mirror or second store. This replaced the original separate-project design.
+- **Two streams, never mixed** (11 Dec 2026; `docs/DATA-MODEL.md`, "Streams"). `build` is the product build plan (agent tasks and the founder's tasks for it); `company` is everything else. The stream is `fields.stream`, inherited from the nearest ancestor, default `company`. The scope bar filters every view by stream and by whose work it is; it never changes the schedule. What the build plan needs from Mentat is in `docs/briefs/40-foundations-plan.md` and waits for the work zone.
 - **One `items` table** (objective, milestone, task; any depth) instead of boards with their own columns. Views are saved filters, never containers.
 - **Dates are computed, not typed.** People and agents set estimates, dependencies, owners and constraints; the engine produces the schedule. Computed dates live in `schedule`, not on `items`.
 - **The LLM never does date arithmetic.** It proposes structure; the engine schedules and verifies.

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { ItemRow, ItemSchedule, Output } from '@mentat/shared';
 import { todayISO, useSchedule, useWorkspace, type Workspace } from '../lib/data.ts';
+import { useScoped } from '../lib/scope.ts';
 import { useMe } from '../lib/session.tsx';
 import { useActions, useOpenItem } from '../lib/store.ts';
 import { ancestors, isClosed, objectiveOf, progressOf, streamColour, streamName } from '../lib/tree.ts';
@@ -21,12 +22,13 @@ export function Today() {
   const me = useMe();
   const { data: ws, isPending } = useWorkspace();
   const sched = useSchedule(ws);
+  const view = useScoped(ws);
   const { createItem } = useActions();
   const today = todayISO();
 
   const plan = useMemo(
-    () => (ws && sched ? sections(ws, sched, me.id, today) : null),
-    [ws, sched, me.id, today],
+    () => (view && sched ? sections(view, sched, me.id, today) : null),
+    [view, sched, me.id, today],
   );
   const dateLine = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',

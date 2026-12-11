@@ -8,6 +8,7 @@ import { AskButton } from './AskMentat.tsx';
 import { useQueryClient } from '@tanstack/react-query';
 import { demoData, resetDemo } from '../lib/store.ts';
 import { ago, useBrainSync } from '../lib/brainSync.ts';
+import { ScopeBar } from './ScopeBar.tsx';
 
 const NAV = [
   { to: '/', label: 'Today', phone: true, icon: 'M3 8.5 8 4l5 4.5V13H3z' },
@@ -83,6 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </span>
           <AskButton compact />
         </div>
+        <ScopeBar />
         {children}
       </main>
 
