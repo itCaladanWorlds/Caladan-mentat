@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# public values only (URL and publishable key), needed by the hosted build
+!.env.production
 # dependencies and build output
 node_modules/
 dist/

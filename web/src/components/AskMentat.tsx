@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { ask, useProposals, type StoredProposal } from '../lib/agent.ts';
 import { useSchedule, useWorkspace } from '../lib/data.ts';
+import { DEMO } from '../lib/supabase.ts';
 import { useMe } from '../lib/session.tsx';
 import { useOpenItem } from '../lib/store.ts';
 import { ProposalReview } from './ProposalReview.tsx';
@@ -40,6 +41,8 @@ export function useAskShortcut(): void {
 
 export function AskButton({ compact = false }: { compact?: boolean }) {
   const show = useAsk((s) => s.show);
+  // The agent still runs in the dev server only (docs/STATION.md); the hosted site has no server for it yet.
+  if (!DEMO) return null;
   return (
     <button
       onClick={() => show()}

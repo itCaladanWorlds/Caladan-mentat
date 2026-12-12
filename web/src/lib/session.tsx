@@ -47,13 +47,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (DEMO || !supabase || !userId) return;
     let live = true;
     (async (): Promise<SessionState> => {
-      // Links this auth user to their invitation on first sign-in, then returns their member id.
-      const claim = await supabase.rpc('claim_membership');
-      if (claim.error) throw claim.error;
-      if (!claim.data) return { status: 'not_member', email };
-      const row = await supabase.from('members').select('*').eq('id', claim.data).single<MemberRow>();
+      // Who you are is your row in work.people, matched by the email you signed in with. Someone who is not
+      // in it can read no row at all (the database decides, not this page).
+      const row = await supabase
+        .from('people')
+        .select('*')
+        .eq('email', email.toLowerCase())
+        .eq('active', true)
+        .maybeSingle<Omit<MemberRow, 'user_id'>>();
       if (row.error) throw row.error;
-      return { status: 'ready', me: row.data };
+      if (!row.data) return { status: 'not_member', email };
+      return { status: 'ready', me: { ...row.data, user_id: userId } };
     })().then(
       (state) => live && setLookup({ userId, state }),
       (e: Error) => live && setLookup({ userId, state: { status: 'error', message: e.message } }),

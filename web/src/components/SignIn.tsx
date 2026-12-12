@@ -16,7 +16,8 @@ export function SignIn() {
     setNote('');
     const { error } = await supabase!.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { shouldCreateUser: false },
+      // The link in the email returns here; a code typed below works too where the email shows one.
+      options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
     });
     setBusy(false);
     // Sign-ups are off, so an address that was never invited also errors here; answer the same way either way.
@@ -44,7 +45,7 @@ export function SignIn() {
       {step === 'email' ? (
         <form onSubmit={sendCode} className="mt-4 flex flex-col gap-3">
           <p className="text-sm text-muted">
-            Mentat is invite only. Enter the email you were invited with and we will send you a code.
+            Mentat is invite only. Enter the email you were invited with and we will email you a sign-in link.
           </p>
           <label className="flex flex-col gap-1 text-sm">
             Email

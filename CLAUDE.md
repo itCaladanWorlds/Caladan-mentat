@@ -18,7 +18,7 @@ Caladan's AI-first planning and task tool, replacing Monday: objectives, roadmap
 - Browser pane: `.claude/launch.json` has `web` and `web-demo`; the session must be in this folder for the preview tool to find it.
 - Test: `npm test` (Vitest: shared, engine, web, and the database access rules in PGlite). `npm run typecheck`, `npm run lint`, `npm run build`.
 - Seed: edit `scripts/seed.ts`, then `npm run seed`. It writes `supabase/seed.sql` and `web/src/demo/seed.json`; never edit those by hand.
-- Deploy: not set up. Never deploy or push migrations to the hosted project without being asked.
+- Deploy: [docs/DEPLOY.md](docs/DEPLOY.md). The hosted site (Vercel, `vercel.json`) reads the brain's project, `work` schema, with the public values in `web/.env.production`. Never deploy or push migrations to the hosted project without being asked.
 
 ## Stack
 

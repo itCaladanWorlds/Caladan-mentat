@@ -32,21 +32,32 @@ async function load(me: MemberRow): Promise<Workspace> {
     const v = visibleTo(me, { ...s, items: s.items.filter((i) => !i.archived_at) });
     return { ...v, workstreams: s.workstreams };
   }
-  const [members, spaces, space_members, workstreams, items, deps] = await Promise.all([
-    fetchAll<MemberRow>('members'),
+  const [people, spaces, space_people, workstreams, items, deps] = await Promise.all([
+    fetchAll<Omit<MemberRow, 'user_id'>>('people'),
     fetchAll<Workspace['spaces'][number]>('spaces'),
-    fetchAll<Workspace['space_members'][number]>('space_members', 'space_id'),
+    fetchAll<{ space_id: string; person_id: string }>('space_people', 'space_id'),
     fetchAll<WorkstreamRow>('workstreams'),
     fetchAll<ItemRow>('items', 'id', true),
     fetchAll<Workspace['deps'][number]>('deps', 'from_id'),
   ]);
+  // The work zone calls them people; the app's types still say members.
+  const members = people.map((p) => ({ ...p, user_id: null }));
+  const space_members = space_people.map((sp) => ({ space_id: sp.space_id, member_id: sp.person_id }));
   return { members, spaces, space_members, workstreams, items, deps };
 }
 
 export function useWorkspace() {
   const me = useMe();
   const qc = useQueryClient();
-  const query = useQuery({ queryKey: ['workspace', me.id], queryFn: () => load(me), staleTime: 60_000 });
+  // Other writers (Grok, agents, the other founder) change the same rows. Live updates need the work tables in the
+  // realtime publication, which is not set up yet, so the workspace is also re-read every 30 seconds and on focus.
+  const query = useQuery({
+    queryKey: ['workspace', me.id],
+    queryFn: () => load(me),
+    staleTime: DEMO ? 60_000 : 15_000,
+    refetchInterval: DEMO ? false : 30_000,
+    refetchOnWindowFocus: !DEMO,
+  });
 
   // Any change to items or dependencies by anyone reloads the workspace (debounced). Brief 12 patches the cache instead.
   useEffect(() => {
@@ -58,8 +69,8 @@ export function useWorkspace() {
     };
     const ch = supabase
       .channel(`workspace-${me.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, reload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'deps' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'work', table: 'items' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'work', table: 'deps' }, reload)
       .subscribe();
     return () => {
       clearTimeout(t);
