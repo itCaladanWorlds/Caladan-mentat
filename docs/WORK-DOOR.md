@@ -9,7 +9,17 @@ Agents and bots never sign in and never touch tables. They call five functions o
 | `build` | The five functions below, on **build-stream items only**. Refused by every `brain_*` function, so it cannot read the knowledge zone. | `foreman` (the build orchestrator) |
 | `full` | The five functions on either stream, plus the brain's own functions | `grok`, `claude`, `station` |
 
-Only the hash of a key is stored (`public.bot_keys`). The foreman key lives in the station's `.env` as `MENTAT_KEY_FOREMAN`; never in a repository, a chat or a log. To replace it, run patch 10 again with a new hash.
+Only the hash of a key is stored (`public.bot_keys`). A key is made on the machine that will use it and never leaves it: not in a repository, a chat or a log.
+
+### Making a key (a founder, on the station)
+
+In Terminal, in this folder. It makes a key, saves it to the git-ignored `.env` as `MENTAT_KEY_FOREMAN`, and puts one line of SQL holding only its hash on the clipboard:
+
+```sh
+K="mnt_$(openssl rand -hex 24)" && echo "MENTAT_KEY_FOREMAN=$K" >> .env && echo "insert into public.bot_keys (name, key_hash, can_import, scope) values ('foreman', '$(printf %s "$K" | shasum -a 256 | cut -d' ' -f1)', false, 'build') on conflict (name) do update set key_hash = excluded.key_hash, can_import = false, scope = 'build';" | pbcopy
+```
+
+Paste that line into the Supabase SQL editor and run it. Running the command again replaces the key (remove the old line from `.env`).
 
 ## Calling
 

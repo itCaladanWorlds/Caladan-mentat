@@ -3,7 +3,8 @@
 --
 --   1. bot_keys.scope gains 'build': a key that may use the work door on build-stream items only. It is refused by
 --      every brain_* function (public.bot() accepts 'full' only), so it can never read the knowledge zone.
---   2. A bot named foreman with scope 'build' (hash only here; the key lives in the station's .env).
+--   2. No key is created here. A founder makes the foreman key on the station and registers its hash
+--      (Mentat docs/WORK-DOOR.md, "Making a key"), so the key itself never leaves that machine.
 --   3. work_list, work_get, work_capture, work_update, work_comment. A 'full' key may use them on either stream;
 --      a 'build' key only on items whose stream is build, and whatever it creates is build.
 --   Stream = fields.stream of the item or its nearest ancestor, default 'company' (Mentat docs/DATA-MODEL.md).
@@ -12,10 +13,6 @@ begin;
 
 alter table public.bot_keys drop constraint if exists bot_keys_scope;
 alter table public.bot_keys add constraint bot_keys_scope check (scope in ('full', 'capture', 'build'));
-
-insert into public.bot_keys (name, key_hash, can_import, scope)
-values ('foreman', '725bf6d29b0fe7090e6a896dbf9fd5c652be55c84e0dcc33764fb78d0559eb94', false, 'build')
-on conflict (name) do update set key_hash = excluded.key_hash, can_import = false, scope = 'build';
 
 create or replace function work.stream_of(p_item uuid) returns text
 language plpgsql stable security definer set search_path = '' as $$
