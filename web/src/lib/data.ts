@@ -1,7 +1,7 @@
 /* The workspace: everything the signed-in person may see, loaded once and kept live. Views read from here and
    never call Supabase directly (docs/briefs/12-web-core.md extends this with edits and optimistic updates). */
-import { useEffect, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { buildInput, type ItemRow, type MemberRow, type Output, type WorkstreamRow } from '@mentat/shared';
 import { schedule } from '@mentat/engine';
 import { DEMO, supabase } from './supabase.ts';
@@ -48,7 +48,6 @@ async function load(me: MemberRow): Promise<Workspace> {
 
 export function useWorkspace() {
   const me = useMe();
-  const qc = useQueryClient();
   // Other writers (Grok, agents, the other founder) change the same rows. Live updates need the work tables in the
   // realtime publication, which is not set up yet, so the workspace is also re-read every 30 seconds and on focus.
   const query = useQuery({
@@ -59,25 +58,8 @@ export function useWorkspace() {
     refetchOnWindowFocus: !DEMO,
   });
 
-  // Any change to items or dependencies by anyone reloads the workspace (debounced). Brief 12 patches the cache instead.
-  useEffect(() => {
-    if (!supabase) return;
-    let t: ReturnType<typeof setTimeout> | undefined;
-    const reload = () => {
-      clearTimeout(t);
-      t = setTimeout(() => qc.invalidateQueries({ queryKey: ['workspace', me.id] }), 300);
-    };
-    const ch = supabase
-      .channel(`workspace-${me.id}`)
-      .on('postgres_changes', { event: '*', schema: 'work', table: 'items' }, reload)
-      .on('postgres_changes', { event: '*', schema: 'work', table: 'deps' }, reload)
-      .subscribe();
-    return () => {
-      clearTimeout(t);
-      void supabase!.removeChannel(ch);
-    };
-  }, [qc, me.id]);
-
+  // No live channel yet: several components call this hook at once, and a second subscription to one channel name
+  // throws. When the work tables join the realtime publication, subscribe once at the app root, not here.
   return query;
 }
 
