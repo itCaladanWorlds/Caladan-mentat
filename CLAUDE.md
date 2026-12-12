@@ -5,6 +5,7 @@ Caladan's AI-first planning and task tool, replacing Monday: objectives, roadmap
 ## Read first
 
 - Everyone: [docs/WORK-ZONE.md](docs/WORK-ZONE.md) (the current design) and [docs/REVIEW-2026-11-25.md](docs/REVIEW-2026-11-25.md) (why, and the ordered change list). [docs/STATION.md](docs/STATION.md) covers the background agents. `ARCHITECTURE.md` and the others are superseded in part; each says where.
+- Agents reading and writing tasks: [docs/WORK-DOOR.md](docs/WORK-DOOR.md).
 - Building a workstream: [docs/KICKOFF.md](docs/KICKOFF.md), then your brief in `docs/briefs/`.
 - Why it is shaped this way: [docs/PLAN.md](docs/PLAN.md).
 

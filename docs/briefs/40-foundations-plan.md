@@ -8,6 +8,8 @@ No task names, people or dates from that plan may enter this repository, its see
 
 - Streams and the scope bar (`docs/DATA-MODEL.md`, "Streams"): build work and company work are separated in every view, with a filter for whose work is shown, including agents.
 
+- 12 Dec 2026: the work zone is live in the brain's project and the site is hosted (`docs/DEPLOY.md`). The orchestrator's door exists (`docs/WORK-DOOR.md`, patch 10), and the plan is imported by a generated SQL script kept with the plan, not here.
+
 ## To build, in order
 
 1. **Plan import.** The plan is delivered as a file of proposals in this repository's own operation format (`packages/shared/src/ops.ts`): `item.create` with `tmp_` references and an `item` object, then `dep.add`. A proposal holds at most 200 operations, so the file is a list of proposals; `tmp_` references are shared across the whole file and the importer keeps the map from one proposal to the next. Each proposal is applied as one change set in one transaction. Every created item carries `fields.stream = "build"`; agent tasks carry `fields.owner_key = "agent"`; the plan's own task id is in `fields.plan_id` and is the stable handle for later updates. Applying the same file twice changes nothing.
