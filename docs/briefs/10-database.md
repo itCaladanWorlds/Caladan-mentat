@@ -11,7 +11,7 @@ The complete data layer from `docs/DATA-MODEL.md`: every table, the access rules
 - Foundation created `members`, `spaces`, `space_members`, `workstreams`, `items`, `deps`, the helpers in `private` (`me`, `my_role`, `is_founder`, `my_spaces`) and `claim_membership()`, with simple rules. Extend with new migration files; do not rewrite the first one. Grants start from nothing (Supabase grants everything to `anon` and `authenticated` by default; the foundation revokes it), so every new table needs explicit grants.
 - `supabase/tests/` runs the migrations in PGlite with a shim for Supabase roles and `auth`; add your access-rule tests there in the same style, and also run them against local Supabase once Docker is available.
 - The seed comes from `scripts/seed.ts`; extend it there and run `npm run seed`.
-- The brain's schema (`"/Users/odin/Git/Caladan Brain /supabase/schema.sql"`, read only) shows the house style for the change log, undo that refuses when the row changed since, and bot keys stored as SHA-256 hashes checked inside `security definer` functions. Follow the pattern; do not copy brain data or keys.
+- The brain's schema (`/Users/odin/Git/Brain/supabase/schema.sql`, read only) shows the house style for the change log, undo that refuses when the row changed since, and bot keys stored as SHA-256 hashes checked inside `security definer` functions. Follow the pattern; do not copy brain data or keys.
 - Supabase specifics verified in `docs/RESEARCH.md`: helper functions in a private schema, cron calling functions through pg_net with a sweep for unclaimed jobs, new-style keys.
 
 ## Build

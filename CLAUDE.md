@@ -49,7 +49,7 @@ React + TypeScript + Vite single-page app (`web/`), Supabase (Postgres, Auth, RL
 ## Watch out
 
 - **This repository may become public.** No brain data, real names of contacts, customer or investor names, or keys in code, seeds, fixtures, tests, docs or commit messages. Seed data is invented.
-- **The brain is live and confidential** (`"/Users/odin/Git/Caladan Brain /"`, trailing space). Read its `CLAUDE.md` before touching anything there. Never run a schema patch against it; write the patch file, test locally, hand it to a founder.
+- **The brain is live and confidential** (`/Users/odin/Git/Brain/`). Read its `CLAUDE.md` before touching anything there. Never run a schema patch against it; write the patch file, test locally, hand it to a founder.
 - **Secrets**: names only in `.env.example`. Server keys go in Supabase function secrets, never in `web/` or any `VITE_` variable.
 - **The dev server can write to the live brain** when write-back is on (it is off). Never trigger that from tests or agents; probe with a record that does not exist (the brain answers "not in the brain" and writes nothing).
 - **Brain-derived content is founders-only** until a founder releases it. Any agent run that read the brain marks its output `founders`.

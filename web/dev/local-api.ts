@@ -15,9 +15,7 @@ import type { Plugin } from 'vite';
 const SNAPSHOT = SNAPSHOT_FILE;
 /** How often the founders' brain preview is refreshed while the dev server runs (minutes). */
 const REFRESH_MIN = Number(process.env.MENTAT_BRAIN_REFRESH_MIN ?? 2);
-const BRAIN_AVAILABLE = existsSync(
-  `${process.env.BRAIN_DIR ?? '/Users/odin/Git/Caladan Brain '}/supabase/brain.py`,
-);
+const BRAIN_AVAILABLE = existsSync(`${process.env.BRAIN_DIR ?? '/Users/odin/Git/Brain'}/supabase/brain.py`);
 let lastError: string | null = null;
 let refreshing = false;
 

@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSyn
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-const BRAIN = process.env.BRAIN_DIR ?? '/Users/odin/Git/Caladan Brain ';
+const BRAIN = process.env.BRAIN_DIR ?? '/Users/odin/Git/Brain';
 const LOCAL = new URL('../.local/', import.meta.url);
 export const SNAPSHOT_FILE = new URL('brain-snapshot.json', LOCAL);
 const KEYS_FILE = new URL('brain-keys.json', LOCAL);

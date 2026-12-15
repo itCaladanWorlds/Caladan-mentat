@@ -20,7 +20,7 @@ State (12 Dec 2026): the code is ready and builds; nothing below has been done o
    - Project Settings, API, Exposed schemas: add `work`.
    - Authentication, URL Configuration, Redirect URLs: add the site's address (below) with `/**`.
    - Authentication, Providers, Email: confirm sign-ups are off.
-4. **GitHub Pages, by a founder** (as for the control room): repository Settings, Pages, Source: GitHub Actions. On a free GitHub account Pages needs the repository to be public (it holds no data and no secrets; `web/.env.production` has only the project URL and the publishable key, both public by design). `.github/workflows/pages.yml` then builds and publishes on every push to main. The address is `https://itcaladanworlds.github.io/Caladan-mentat/`; it goes into step 3.
+4. **GitHub Pages, by a founder** (as for the control room): repository Settings, Pages, Source: GitHub Actions. On a free GitHub account Pages needs the repository to be public (it holds no data and no secrets; `web/.env.production` has only the project URL and the publishable key, both public by design). `.github/workflows/pages.yml` then builds and publishes on every push to main. The address is `https://itcaladanworlds.github.io/Mentat/`; it goes into step 3.
 5. **Check:** open the site, sign in, see the brain's open steps under Company; add an objective in Tech with stream Build; tick a step done and see it in the control room.
 
 ## Adding a person later

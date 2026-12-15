@@ -43,13 +43,13 @@ Paste these. Each is short on purpose; the brief holds the detail.
 **Integrating session, start of day** (done on 25 Nov: the foundation is built; start at Phase 1 once Docker is in)
 
 ```
-Work in /Users/odin/Git/caladan-mentat. Read CLAUDE.md, docs/ARCHITECTURE.md and docs/KICKOFF.md. You are the integrating session for the Mentat build. Do docs/briefs/00-foundation.md yourself now. When it is done and I have seen it running, I will ask you to commit and then to start Phase 1.
+Work in /Users/odin/Git/Mentat. Read CLAUDE.md, docs/ARCHITECTURE.md and docs/KICKOFF.md. You are the integrating session for the Mentat build. Do docs/briefs/00-foundation.md yourself now. When it is done and I have seen it running, I will ask you to commit and then to start Phase 1.
 ```
 
 **Phase 1, said to the integrating session**
 
 ```
-Commit the foundation. Then start three Opus sessions in parallel, each in its own worktree, one per brief: docs/briefs/10-database.md, 11-engine.md, 12-web-core.md. Each prompt is: "Work in the caladan-mentat repository. Read CLAUDE.md and docs/ARCHITECTURE.md, then carry out <brief path> exactly, including its limits and its report format." When each reports, read its diff, run its checks yourself, merge, and run the app. Tell me what is verified and what is not.
+Commit the foundation. Then start three Opus sessions in parallel, each in its own worktree, one per brief: docs/briefs/10-database.md, 11-engine.md, 12-web-core.md. Each prompt is: "Work in the Mentat repository. Read CLAUDE.md and docs/ARCHITECTURE.md, then carry out <brief path> exactly, including its limits and its report format." When each reports, read its diff, run its checks yourself, merge, and run the app. Tell me what is verified and what is not.
 ```
 
 **Phase 2**

@@ -1,4 +1,4 @@
-/* Design tokens, copied from the Caladan control room (Caladan Brain/control-room/css/base.css, 25 Nov 2026) so the
+/* Design tokens, copied from the Caladan control room (Brain/control-room/css/base.css, 25 Nov 2026) so the
    two products feel like one. Same names, same meaning (docs/DESIGN.md). Components use these, never raw values. */
 :root {
   /* surfaces: page, panel, a well inside a panel, a raised layer (drawer, menus) */

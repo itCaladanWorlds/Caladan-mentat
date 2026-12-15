@@ -9,7 +9,7 @@ Founders see the brain's next steps and promises inside Mentat without retyping,
 ## Read first
 
 - `docs/BRAIN.md` in this repository: the specification.
-- In `"/Users/odin/Git/Caladan Brain /"` (the folder name ends with a space; quote it): `CLAUDE.md`, then `control-room/GROK.md` sections 2, 3 and 4, `supabase/patch-3.sql` (how `brain_todo` merges steps), `supabase/patch-4.sql` (`brain_step`), `supabase/patch-5-alex-key.sql` (how a bot key is added), `supabase/test/README.md`.
+- In `/Users/odin/Git/Brain/`: `CLAUDE.md`, then `control-room/GROK.md` sections 2, 3 and 4, `supabase/patch-3.sql` (how `brain_todo` merges steps), `supabase/patch-4.sql` (`brain_step`), `supabase/patch-5-alex-key.sql` (how a bot key is added), `supabase/test/README.md`.
 
 ## Hard rules for the brain
 
@@ -21,7 +21,7 @@ Founders see the brain's next steps and promises inside Mentat without retyping,
 
 ## Build
 
-1. **Brain patch 7** (`"…/Caladan Brain /supabase/patch-7-mentat.sql"`): `brain_steps(key)` returning every open step and open promise, future ones included, merged by the same `step_key` as `brain_todo`, each with `key`, `date`, `action`, `owner`, `kind`, `goal`, `docs`, `hard` (true for promises). Reuse the existing helper functions. Grant as the other `brain_*` functions are granted.
+1. **Brain patch 7** (`…/Brain/supabase/patch-7-mentat.sql`): `brain_steps(key)` returning every open step and open promise, future ones included, merged by the same `step_key` as `brain_todo`, each with `key`, `date`, `action`, `owner`, `kind`, `goal`, `docs`, `hard` (true for promises). Reuse the existing helper functions. Grant as the other `brain_*` functions are granted.
 2. **Brain patch 8** (`patch-8-mentat-key.sql`): a `mentat` row in `bot_keys` following patch 5's pattern, with a placeholder for the hash and a comment telling the founder how to generate the key and hash locally.
 3. **Local proof**: a test script beside the others in `supabase/test/` that builds the local copy with both patches and checks `brain_steps` against `brain_todo` (every due step in `brain_todo` appears in `brain_steps` with the same `docs`), and that `brain_step` closes a step it returned.
 4. **`_shared/brain.ts`**: a small client (`steps`, `step`, `search`, `get`, `todo`) reading `BRAIN_URL`, `BRAIN_PUBLISHABLE_KEY`, `BRAIN_KEY_MENTAT` from the function environment; returns a clear "not configured" result when they are absent.

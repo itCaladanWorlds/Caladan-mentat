@@ -10,7 +10,7 @@ A walking skeleton that every later workstream builds on: the repository install
 
 ## Where
 
-`/Users/odin/Git/caladan-mentat`, whole repository. Read `docs/DATA-MODEL.md`, `docs/SCHEDULER.md` (interface section) and `docs/DESIGN.md` (visual language) before writing code. For tokens, read `"/Users/odin/Git/Caladan Brain /control-room/css/base.css"` (trailing space in the folder name; read only, copy values, change nothing there).
+`/Users/odin/Git/Mentat`, whole repository. Read `docs/DATA-MODEL.md`, `docs/SCHEDULER.md` (interface section) and `docs/DESIGN.md` (visual language) before writing code. For tokens, read `"/Users/odin/Git/Caladan Brain /control-room/css/base.css"` (trailing space in the folder name; read only, copy values, change nothing there).
 
 ## Build
 
