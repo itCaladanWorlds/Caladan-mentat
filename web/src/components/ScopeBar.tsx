@@ -2,6 +2,7 @@
    Board and Roadmap, and is remembered in this browser. */
 import { useWorkspace } from '../lib/data.ts';
 import { useScope, type StreamScope } from '../lib/scope.ts';
+import { useMe } from '../lib/session.tsx';
 
 const selectClass = 'h-9 rounded-md border border-line bg-surface px-2.5 text-sm text-ink';
 const STREAMS: { id: StreamScope; label: string }[] = [
@@ -13,6 +14,7 @@ const STREAMS: { id: StreamScope; label: string }[] = [
 export function ScopeBar() {
   const { data: ws } = useWorkspace();
   const { stream, person, set } = useScope();
+  const me = useMe();
   const scoped = stream !== 'all' || person !== 'all';
   return (
     <div className="flex min-h-[53px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] px-4 py-2 text-sm text-muted md:px-6">
@@ -40,12 +42,13 @@ export function ScopeBar() {
       </div>
       <label className="flex items-center gap-2">
         Whose
-        <select value={person} onChange={(e) => set({ person: e.target.value })} className={selectClass}>
+        {/* "Mine" is the signed-in person, so their own name is left out of the list below. */}
+        <select value={person === me.id ? 'me' : person} onChange={(e) => set({ person: e.target.value })} className={selectClass}>
           <option value="all">Everyone</option>
           <option value="me">Mine</option>
           <option value="agents">Agents</option>
           {(ws?.members ?? [])
-            .filter((m) => m.active)
+            .filter((m) => m.active && m.id !== me.id)
             .map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
