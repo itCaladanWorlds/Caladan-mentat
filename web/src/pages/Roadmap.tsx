@@ -278,6 +278,13 @@ export function Roadmap() {
                     </svg>
                   </button>
                 )}
+                {r.objective && (
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ background: streamColour(ws, r.item) }}
+                  />
+                )}
                 <button
                   onClick={() => open(r.item.id)}
                   className={`min-w-0 flex-1 truncate text-left hover:underline ${isClosed(r.item) ? 'text-muted line-through' : ''}`}
@@ -441,7 +448,7 @@ export function Roadmap() {
                         style={{
                           left: xOf(s.start),
                           width: Math.max(px * 0.9, (num(s.end) - num(s.start) + 1) * px - 2),
-                          background: `color-mix(in srgb, ${colour} 30%, var(--surface))`,
+                          background: `color-mix(in srgb, ${colour} 42%, var(--surface))`,
                           color: 'var(--ink)',
                           boxShadow: `inset 3px 0 0 ${colour}`,
                         }}

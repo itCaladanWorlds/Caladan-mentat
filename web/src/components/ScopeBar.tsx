@@ -3,27 +3,42 @@
 import { useWorkspace } from '../lib/data.ts';
 import { useScope, type StreamScope } from '../lib/scope.ts';
 
-const selectClass = 'h-7 rounded-sm border border-line-strong bg-surface px-1.5 text-xs text-ink';
+const selectClass = 'h-9 rounded-md border border-line bg-surface px-2.5 text-sm text-ink';
+const STREAMS: { id: StreamScope; label: string }[] = [
+  { id: 'all', label: 'All work' },
+  { id: 'build', label: 'Build' },
+  { id: 'company', label: 'Company' },
+];
 
 export function ScopeBar() {
   const { data: ws } = useWorkspace();
   const { stream, person, set } = useScope();
   const scoped = stream !== 'all' || person !== 'all';
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-surface px-4 py-1.5 text-xs text-muted md:px-6">
-      <label className="flex items-center gap-1.5">
-        Stream
-        <select
-          value={stream}
-          onChange={(e) => set({ stream: e.target.value as StreamScope })}
-          className={selectClass}
-        >
-          <option value="all">All work</option>
-          <option value="build">Build</option>
-          <option value="company">Company</option>
-        </select>
-      </label>
-      <label className="flex items-center gap-1.5">
+    <div className="flex min-h-[53px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] px-4 py-2 text-sm text-muted md:px-6">
+      {/* The same segmented control as the control room's "Viewing as". */}
+      <div
+        role="group"
+        aria-label="Stream"
+        className="inline-flex gap-0.5 rounded-md border border-line bg-tint p-0.5"
+      >
+        {STREAMS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={stream === s.id}
+            onClick={() => set({ stream: s.id })}
+            className={`h-[30px] rounded-[8px] px-3 text-sm whitespace-nowrap transition-colors duration-150 ${
+              stream === s.id
+                ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/.12),0_0_0_1px_var(--line)]'
+                : 'font-medium text-ink2 hover:text-ink'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <label className="flex items-center gap-2">
         Whose
         <select value={person} onChange={(e) => set({ person: e.target.value })} className={selectClass}>
           <option value="all">Everyone</option>

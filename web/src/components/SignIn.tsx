@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase.ts';
 import { signOut, type SessionState } from '../lib/session.tsx';
+import { AppMark } from './bits.tsx';
 
 /** Invite-only sign-in by emailed code. Unknown emails get the same "check your inbox" answer: we never say who is on the list. */
 export function SignIn() {
@@ -41,9 +42,9 @@ export function SignIn() {
 
   return (
     <Centered>
-      <h1 className="text-xl font-semibold">Sign in to Mentat</h1>
+      <h1 className="text-xl font-semibold tracking-[-0.02em]">Sign in to Mentat</h1>
       {step === 'email' ? (
-        <form onSubmit={sendCode} className="mt-4 flex flex-col gap-3">
+        <form onSubmit={sendCode} className="mt-1.5 flex flex-col gap-3.5">
           <p className="text-sm text-muted">
             Mentat is invite only. Enter the email you were invited with and we will email you a sign-in link.
           </p>
@@ -56,13 +57,13 @@ export function SignIn() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-10 rounded-md border border-line-strong bg-surface px-3 text-md"
+              className="h-10 rounded-md border border-line-strong bg-bg px-3 text-base outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
             />
           </label>
           <Primary busy={busy}>Send code</Primary>
         </form>
       ) : (
-        <form onSubmit={verify} className="mt-4 flex flex-col gap-3">
+        <form onSubmit={verify} className="mt-1.5 flex flex-col gap-3.5">
           <p className="text-sm text-muted">
             If {email} is invited, a six-digit code is on its way. It expires in an hour.
           </p>
@@ -76,7 +77,7 @@ export function SignIn() {
               pattern="[0-9]{6}"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="h-10 rounded-md border border-line-strong bg-surface px-3 text-md tracking-[0.3em]"
+              className="h-10 rounded-md border border-line-strong bg-bg px-3 text-base tracking-[0.3em] outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
             />
           </label>
           <Primary busy={busy}>Sign in</Primary>
@@ -140,7 +141,12 @@ export function SessionNotice({
 function Centered({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-lg border border-line bg-surface p-6 shadow-2">{children}</div>
+      <div className="w-full max-w-[380px] rounded-lg border border-line bg-surface p-7 shadow-2">
+        <div className="mb-4">
+          <AppMark size={32} />
+        </div>
+        {children}
+      </div>
     </main>
   );
 }
@@ -150,7 +156,7 @@ function Primary({ busy, children }: { busy: boolean; children: React.ReactNode 
     <button
       type="submit"
       disabled={busy}
-      className="h-10 rounded-md bg-accent px-4 font-medium text-accent-ink transition-opacity duration-150 disabled:opacity-60"
+      className="h-10 rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink transition-opacity duration-150 disabled:opacity-60"
     >
       {busy ? 'One moment…' : children}
     </button>

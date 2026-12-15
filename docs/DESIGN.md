@@ -25,6 +25,8 @@ Start from the control room. Its design rules (`control-room/README.md`, "Design
 - **People.** Founders keep gold and violet. Other members get a colour from the series palette.
 - **Status.** A word and a shape, never colour alone. `good`, `warn` and `bad` appear only for schedule state: on track, at risk, late.
 - **Density.** Cards are the default ("Calm and card-first"). List rows are 40 px. One level of card, no cards inside cards.
+- **Shared shell.** The app mark, top bar, left rail and sign-in card follow the control room README's "Shared shell" rules, the same as Irulan. The mark is `AppMark` in `web/src/components/bits.tsx` and `web/public/favicon.svg`; keep the two drawings identical.
+- **Colour heads a group.** Board columns carry a strip in the colour of their status, person or workstream; roadmap objectives carry their workstream's dot.
 - **Light and dark** from the start, following the system, with a manual switch.
 
 ## Layout

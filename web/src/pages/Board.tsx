@@ -18,7 +18,7 @@ import {
 } from '../lib/tree.ts';
 import { useMe } from '../lib/session.tsx';
 import { Chip, DoneCheck, ProgressBar, QuickAdd } from '../components/controls.tsx';
-import { KindMark, Person, StatusGlyph, shortDay } from '../components/bits.tsx';
+import { KindMark, Person, STATUS_COLOUR, StatusGlyph, shortDay } from '../components/bits.tsx';
 
 export type GroupBy = 'status' | 'person' | 'objective';
 
@@ -178,6 +178,10 @@ function BoardColumn({
       className={`flex max-h-full w-[84vw] shrink-0 snap-start flex-col rounded-xl border bg-raised transition-colors duration-150 sm:w-72 ${
         over ? 'border-accent bg-accent-soft' : 'border-line'
       }`}
+      style={{
+        // A colour strip heads each column: the status, person or workstream it stands for.
+        boxShadow: `inset 0 3px 0 ${col.status ? STATUS_COLOUR[col.status] : (col.colour ?? 'var(--s0)')}`,
+      }}
     >
       <header className="flex items-center gap-2 px-3 pt-3 pb-2">
         {col.status ? (

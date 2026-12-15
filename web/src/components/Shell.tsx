@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { DEMO } from '../lib/supabase.ts';
 import { signOut, useDemoPersona, useMe } from '../lib/session.tsx';
-import { Person } from './bits.tsx';
+import { AppMark, Person } from './bits.tsx';
 import { AskButton } from './AskMentat.tsx';
 import { useQueryClient } from '@tanstack/react-query';
 import { demoData, resetDemo } from '../lib/store.ts';
@@ -39,7 +39,7 @@ function Icon({ d }: { d: string }) {
 }
 
 const linkClass =
-  'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-ink2 transition-colors duration-150 hover:bg-tint data-[status=active]:bg-accent-soft data-[status=active]:font-medium data-[status=active]:text-ink';
+  'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium text-ink2 transition-colors duration-150 hover:bg-tint data-[status=active]:bg-accent-soft data-[status=active]:font-semibold data-[status=active]:text-ink [&[data-status=active]>svg]:text-accent';
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
@@ -48,13 +48,9 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="hidden w-52 shrink-0 flex-col gap-1 border-r border-line bg-surface p-3 md:flex"
       >
-        <div className="mb-3 flex items-center gap-2 px-2.5 py-1">
-          <span
-            aria-hidden
-            className="inline-block size-4 rounded-sm"
-            style={{ background: 'var(--brand-grad)' }}
-          />
-          <span className="font-semibold tracking-tight">Mentat</span>
+        <div className="mb-3 flex h-9 items-center gap-2.5 px-1.5">
+          <AppMark />
+          <span className="text-lg font-semibold tracking-[-0.02em]">Mentat</span>
         </div>
         <div className="mb-2">
           <AskButton />
@@ -73,13 +69,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {DEMO && <DemoBar />}
-        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 md:hidden">
-          <span className="flex items-center gap-2 font-semibold tracking-tight">
-            <span
-              aria-hidden
-              className="inline-block size-4 rounded-sm"
-              style={{ background: 'var(--brand-grad)' }}
-            />
+        <div className="flex h-[53px] shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-4 md:hidden">
+          <span className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.02em]">
+            <AppMark />
             Mentat
           </span>
           <AskButton compact />
@@ -108,12 +100,12 @@ export function Shell({ children }: { children: ReactNode }) {
 function Who() {
   const me = useMe();
   return (
-    <div className="flex items-center justify-between gap-2 px-2.5">
+    <div className="flex items-center justify-between gap-2 px-1.5">
       <Person member={me} showName />
       {!DEMO && (
         <button
           onClick={() => void signOut()}
-          className="text-xs text-muted underline-offset-2 hover:underline"
+          className="text-xs whitespace-nowrap text-muted underline-offset-2 hover:text-ink hover:underline"
         >
           Sign out
         </button>
@@ -144,7 +136,7 @@ function ThemeSwitch() {
     }
   }, [theme]);
   return (
-    <label className="flex items-center justify-between gap-2 px-2.5 text-xs text-muted">
+    <label className="flex items-center justify-between gap-2 px-1.5 text-xs text-muted">
       Theme
       <select
         value={theme}

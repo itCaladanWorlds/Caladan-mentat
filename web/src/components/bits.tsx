@@ -1,4 +1,5 @@
 /* Small shared pieces: status, person, kind and date displays. Status is always a word and a shape, never colour alone. */
+import { useId } from 'react';
 import type { ItemRow, MemberRow, Status } from '@mentat/shared';
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -92,6 +93,45 @@ export function StatusGlyph({ status }: { status: Status }) {
       );
   }
 }
+
+/** The app's mark: the same tile as the browser icon (public/favicon.svg), so rail, sign-in and tab match. The Caladan
+    apps share the construction: brand gradient tile, one dark glyph (docs/DESIGN.md, "Shared shell"). */
+export function AppMark({ size = 28 }: { size?: number }) {
+  // Each copy needs its own gradient id: one inside a hidden parent (the rail on a phone) paints nothing for the others.
+  const g = useId();
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
+      <defs>
+        <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f3c9a6" />
+          <stop offset=".3" stopColor="#b9a4ec" />
+          <stop offset=".62" stopColor="#2f7cf6" />
+          <stop offset="1" stopColor="#3ccbd0" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill={`url(#${g})`} />
+      <path
+        d="M19 33.5 28 42.5 45.5 22"
+        fill="none"
+        stroke="#07090c"
+        strokeWidth="5.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** The colour a status carries wherever it heads a group (board columns). Always beside its glyph and word. */
+export const STATUS_COLOUR: Record<Status, string> = {
+  backlog: 'var(--s0)',
+  todo: 'var(--s0)',
+  doing: 'var(--accent)',
+  waiting: 'var(--warn)',
+  blocked: 'var(--bad)',
+  done: 'var(--good)',
+  dropped: 'var(--s0)',
+};
 
 export function StatusLabel({ status, compact = false }: { status: Status; compact?: boolean }) {
   return (
