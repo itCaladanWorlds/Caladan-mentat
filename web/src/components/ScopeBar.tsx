@@ -3,6 +3,7 @@
 import { useWorkspace } from '../lib/data.ts';
 import { useScope, type StreamScope } from '../lib/scope.ts';
 import { useMe } from '../lib/session.tsx';
+import { Search } from './Search.tsx';
 
 const selectClass = 'h-9 rounded-md border border-line bg-surface px-2.5 text-sm text-ink';
 const STREAMS: { id: StreamScope; label: string }[] = [
@@ -18,6 +19,8 @@ export function ScopeBar() {
   const scoped = stream !== 'all' || person !== 'all';
   return (
     <div className="flex min-h-[53px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] px-4 py-2 text-sm text-muted md:px-6">
+      {/* Search first, where Irulan has it. */}
+      <Search />
       {/* The same segmented control as the control room's "Viewing as". */}
       <div
         role="group"
