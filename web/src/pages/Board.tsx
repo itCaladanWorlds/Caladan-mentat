@@ -40,6 +40,8 @@ const STATUS_COLUMNS: { s: Status; title: string }[] = [
   { s: 'waiting', title: 'Waiting' },
   { s: 'blocked', title: 'Blocked' },
   { s: 'done', title: 'Done' },
+  // Last, and only when columns are statuses: work that was decided against. Kept on record, never deleted.
+  { s: 'dropped', title: 'Dropped' },
 ];
 
 const RECENT_DONE_DAYS = 14;
@@ -51,7 +53,7 @@ function buildColumns(ws: Workspace, by: GroupBy, sched: Record<string, ItemSche
     (i) =>
       i.kind !== 'objective' &&
       !hasKids.has(i.id) &&
-      i.status !== 'dropped' &&
+      (by === 'status' || i.status !== 'dropped') &&
       (i.status !== 'done' || (i.finished_on ?? '') >= cutoff),
   );
   const when = (i: ItemRow) => sched?.[i.id]?.start ?? '9999';
@@ -204,11 +206,11 @@ function BoardColumn({
         ))}
         {col.cards.length === 0 && (
           <li className="rounded-lg border border-dashed border-line-strong px-3 py-4 text-center text-xs text-muted">
-            {col.status === 'done' ? 'Finished work lands here' : 'Drop a card here'}
+            {col.status === 'done' ? 'Finished work lands here' : col.status === 'dropped' ? 'Work you decided against lands here' : 'Drop a card here'}
           </li>
         )}
       </ol>
-      {col.status !== 'done' && (
+      {col.status !== 'done' && col.status !== 'dropped' && (
         <div className="p-2">
           <QuickAdd label="Add a card" onAdd={(t) => createItem({ title: t, ...col.add })} />
         </div>

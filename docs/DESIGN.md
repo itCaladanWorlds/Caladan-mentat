@@ -55,7 +55,7 @@ Founders also see brain-mirrored steps in *Do*, marked with a small brain mark.
 - Zoom from weeks to quarters. Today is a vertical line.
 
 **Work.** One set of items with a switch between Board (default) and List, driven by the same filter bar.
-- *Board*: Trello-style columns by status, person or objective. Drag a card to another column to change that field. Group headings (tasks that only hold steps) are not cards; their steps are, labelled "in <group>". Done shows the last 14 days.
+- *Board*: Trello-style columns by status, person or objective. Drag a card to another column to change that field. Group headings (tasks that only hold steps) are not cards; their steps are, labelled "in <group>". Done shows the last 14 days. When the columns are statuses, a last column, Dropped, holds work that was decided against (nothing is deleted); it is hidden in the other groupings.
 - *List*: an indented tree, inline editing, group by any field, columns chosen per view. Dates shown are the engine's, greyed to show they are computed; a pinned or hard date is solid.
 - Filters are chips (assignee, status, objective, workstream, state, text). Any combination can be saved as a view.
 
