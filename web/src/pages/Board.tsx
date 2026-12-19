@@ -206,7 +206,11 @@ function BoardColumn({
         ))}
         {col.cards.length === 0 && (
           <li className="rounded-lg border border-dashed border-line-strong px-3 py-4 text-center text-xs text-muted">
-            {col.status === 'done' ? 'Finished work lands here' : col.status === 'dropped' ? 'Work you decided against lands here' : 'Drop a card here'}
+            {col.status === 'done'
+              ? 'Finished work lands here'
+              : col.status === 'dropped'
+                ? 'Work you decided against lands here'
+                : 'Drop a card here'}
           </li>
         )}
       </ol>
@@ -301,9 +305,13 @@ function Card({ item, ws, s, by }: { item: ItemRow; ws: Workspace; s?: ItemSched
           </Chip>
         )}
         {item.waiting_on && (item.status === 'waiting' || item.status === 'blocked') && (
-          <Chip tone="warn" title="Waiting on">
+          // A long reason wraps on its own line (two lines at most) instead of spilling out of a one-line chip.
+          <p
+            title={item.waiting_on}
+            className="line-clamp-2 basis-full rounded-sm bg-[color-mix(in_srgb,var(--warn)_18%,transparent)] px-1.5 py-0.5 text-xs leading-snug font-medium text-ink break-words"
+          >
             {item.waiting_on}
-          </Chip>
+          </p>
         )}
         {item.due_on && !closed && (
           <Chip

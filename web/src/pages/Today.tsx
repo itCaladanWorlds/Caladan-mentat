@@ -239,7 +239,15 @@ function Line({ item, ws, s }: { item: ItemRow; ws: Workspace; s?: ItemSchedule 
       >
         {item.title}
       </button>
-      {item.waiting_on && !closed && <Chip tone="warn">{item.waiting_on}</Chip>}
+      {item.waiting_on && !closed && (
+        // One line, cut with an ellipsis; the full reason shows on hover and in the item.
+        <span
+          title={item.waiting_on}
+          className="h-5 max-w-[45%] min-w-0 shrink truncate rounded-sm bg-[color-mix(in_srgb,var(--warn)_18%,transparent)] px-1.5 text-xs leading-5 font-medium text-ink"
+        >
+          {item.waiting_on}
+        </span>
+      )}
       {s && !closed && <span className="shrink-0 pr-2 text-sm text-muted">{shortDay(s.start)}</span>}
     </li>
   );
